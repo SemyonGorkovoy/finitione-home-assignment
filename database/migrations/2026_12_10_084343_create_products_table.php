@@ -17,6 +17,8 @@ return new class extends Migration
             $table->foreignId('product_category_id')->constrained()->restrictOnDelete();
             $table->string('name');
             $table->text('description')->nullable();
+            // A site path (/images/products/...) or a full URL.
+            $table->string('image_url', 2048)->nullable();
             $table->timestamps();
         });
     }

@@ -6,6 +6,8 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Vendor;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 /**
  * Seeds a fixed demo catalog: four vendors, four categories and twelve products.
@@ -14,6 +16,9 @@ use Illuminate\Database\Seeder;
  * cheapest-offer logic has something to choose between. "Designing
  * Data-Intensive Applications" has a price tie, to show the tie-break.
  * Re-running the seeder updates rows in place instead of duplicating them.
+ *
+ * Product images: put a file named after the product's slug in
+ * public/images/products (e.g. wireless-mouse.jpg) and re-run the seeder.
  */
 class CatalogSeeder extends Seeder
 {
@@ -77,7 +82,11 @@ class CatalogSeeder extends Seeder
             foreach ($products as $data) {
                 $product = Product::updateOrCreate(
                     ['name' => $data['name']],
-                    ['product_category_id' => $category->id, 'description' => $data['description']],
+                    [
+                        'product_category_id' => $category->id,
+                        'description' => $data['description'],
+                        'image_url' => $this->imageUrlFor($data['name']),
+                    ],
                 );
 
                 foreach ($data['offers'] as $handle => $price) {
@@ -88,5 +97,21 @@ class CatalogSeeder extends Seeder
                 }
             }
         }
+    }
+
+    /**
+     * The public path of the product's image, if one has been added.
+     */
+    private function imageUrlFor(string $productName): ?string
+    {
+        $slug = Str::slug($productName);
+
+        foreach (['jpg', 'jpeg', 'png', 'webp'] as $extension) {
+            if (File::exists(public_path("images/products/{$slug}.{$extension}"))) {
+                return "/images/products/{$slug}.{$extension}";
+            }
+        }
+
+        return null;
     }
 }

@@ -22,6 +22,7 @@ class ProductFactory extends Factory
             'product_category_id' => ProductCategory::factory(),
             'name' => rtrim(fake()->sentence(3), '.'),
             'description' => fake()->sentence(),
+            'image_url' => null,
         ];
     }
 }
