@@ -52,6 +52,54 @@ Laravel Cloud builds and runs the app:
 - **Deploy:** `php artisan migrate --force`, `php artisan db:seed --force` (the seeders are idempotent)
 - **Runtime:** MySQL 8.4, Inertia SSR, and one `queue:work` background process for `NotifyVendorJob`. Logs go to stderr (Cloud's Logs page).
 
+## Switching discounts on and off
+
+Each discount type has a [Pennant](https://laravel.com/docs/pennant) flag:
+
+| Discount type | Flag                 | Class                            | Default for new customers           |
+| ------------- | -------------------- | -------------------------------- | ----------------------------------- |
+| Category      | `category-discounts` | `App\Features\CategoryDiscounts` | `DISCOUNTS_CATEGORY_ENABLED` (true) |
+| Quantity      | `quantity-discounts` | `App\Features\QuantityDiscounts` | `DISCOUNTS_QUANTITY_ENABLED` (true) |
+| Loyalty       | `loyalty-discounts`  | `App\Features\LoyaltyDiscounts`  | `DISCOUNTS_LOYALTY_ENABLED` (true)  |
+
+Pennant stores each customer's value in the `features` table the first time their cart is priced; guests share one value. The `DISCOUNTS_*_ENABLED` default only applies to customers who have no stored value yet.
+
+Run the commands below from the app's directory, or on Laravel Cloud as a one-off command on the environment. A change applies from the customer's next cart quote.
+
+### Emergency: switch one type off for everyone, now
+
+No deploy needed. This overwrites every stored value, guests included:
+
+```bash
+php artisan tinker --execute="Laravel\Pennant\Feature::deactivateForEveryone(App\Features\CategoryDiscounts::class)"
+php artisan tinker --execute="Laravel\Pennant\Feature::deactivateForEveryone(App\Features\QuantityDiscounts::class)"
+php artisan tinker --execute="Laravel\Pennant\Feature::deactivateForEveryone(App\Features\LoyaltyDiscounts::class)"
+```
+
+Back on for everyone: the same with `activateForEveryone`.
+
+A customer whose flag has never been checked still starts from the default, so make the switch last:
+
+1. Set the type's `DISCOUNTS_*_ENABLED` to `false` (in Cloud: Settings → Environment variables).
+2. Redeploy, since the config is cached at build time.
+3. Clear the stored values so everyone picks up the new default: `php artisan pennant:purge category-discounts` (or `quantity-discounts`, `loyalty-discounts`).
+
+### One customer
+
+Replace the email address with the customer's:
+
+```bash
+php artisan tinker --execute="Laravel\Pennant\Feature::for(App\Models\User::where('email', 'customer@example.com')->first())->deactivate(App\Features\CategoryDiscounts::class)"
+php artisan tinker --execute="Laravel\Pennant\Feature::for(App\Models\User::where('email', 'customer@example.com')->first())->deactivate(App\Features\QuantityDiscounts::class)"
+php artisan tinker --execute="Laravel\Pennant\Feature::for(App\Models\User::where('email', 'customer@example.com')->first())->deactivate(App\Features\LoyaltyDiscounts::class)"
+```
+
+Back on: the same with `activate`. To check a customer's value:
+
+```bash
+php artisan tinker --execute="dump(Laravel\Pennant\Feature::for(App\Models\User::where('email', 'customer@example.com')->first())->active(App\Features\CategoryDiscounts::class))"
+```
+
 ## Deployment on your own server
 
 On a Linux server with PHP-FPM, nginx and Supervisor:
@@ -110,7 +158,7 @@ php artisan up
 | `NotifyVendorJob` per sub-order      | [NotifyVendorJob](app/Jobs/NotifyVendorJob.php)                                                                                         |
 | `DiscountRuleInterface` and rules    | [app/Services/Discounts](app/Services/Discounts) (category, quantity, loyalty)                                                          |
 | Frontend                             | [resources/js/pages](resources/js/pages): `shop`, `cart`, `checkout`, `orders/show`                                                     |
-| Tests                                | [tests/Feature](tests/Feature), 135 Pest tests                                                                                          |
+| Tests                                | [tests/Feature](tests/Feature), 142 Pest tests                                                                                          |
 
 ## Design notes
 
@@ -118,7 +166,7 @@ php artisan up
 - **Money:** `decimal(10,2)` columns, `BigDecimal` arithmetic, two-decimal strings in the API. The frontend only formats.
 - **Cart:** product ids and quantities in localStorage. The server prices it on request with the same code as checkout, so the review and the order can't disagree.
 - **Checkout:** one transaction. Items snapshot price and discount. Jobs use `ShouldQueueAfterCommit`, so a rolled-back order notifies no one.
-- **Discounts:** a rule type is a class, a deal is a row in `discount_rules` (JSON settings), so a new deal needs no code. Each line takes its single best discount, applied after the vendor is picked. Each rule type has a [Pennant](https://laravel.com/docs/pennant) flag (`DISCOUNTS_*_ENABLED`).
+- **Discounts:** a rule type is a class, a deal is a row in `discount_rules` (JSON settings), so a new deal needs no code. Each line takes its single best discount, applied after the vendor is picked. Each rule type has a [Pennant](https://laravel.com/docs/pennant) flag (see [Switching discounts on and off](#switching-discounts-on-and-off)).
 - **Performance:** a quote is 7 queries whatever the cart size (tested with 2 vs 40 lines).
 - **Auth:** session cookie, no tokens. Products and quotes are public (rate-limited); checkout and orders need a login.
 
