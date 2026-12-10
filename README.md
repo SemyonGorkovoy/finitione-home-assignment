@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/SemyonGorkovoy/finitione-home-assignment/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/SemyonGorkovoy/finitione-home-assignment/actions/workflows/tests.yml)
 
-**Live demo:** https://finitione-home-assignment-production-mtf90o.laravel.cloud/shop (log in as **test@example.com / password**)
+**Live demo:** https://finitione-home-assignment-production-mtf90o.laravel.cloud/shop (log in as **test@example.com / password**) - CI/CD via Github Action and Laravel Cloud 
 
 Multi-vendor order processing with cheapest-offer pricing and a discount rule engine. Laravel 13, React 19, Inertia v3, TypeScript. Task: [SPEC.md](SPEC.md).
 
