@@ -2,7 +2,7 @@
 
 namespace App\Services\Pricing;
 
-use App\Models\VendorProduct;
+use App\Models\Offer;
 use Illuminate\Support\Collection;
 
 /**
@@ -22,7 +22,7 @@ class LowestPriceResolver
      * number of products.
      *
      * @param  array<int, int>  $productIds
-     * @return Collection<int, VendorProduct> Keyed by product id.
+     * @return Collection<int, Offer> Keyed by product id.
      */
     public function cheapestOffers(array $productIds): Collection
     {
@@ -30,7 +30,7 @@ class LowestPriceResolver
             return new Collection;
         }
 
-        return VendorProduct::query()
+        return Offer::query()
             ->with('vendor')
             ->whereIn('product_id', $productIds)
             ->orderBy('price')

@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use Database\Factories\VendorProductFactory;
+use Database\Factories\OfferFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -20,9 +20,9 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  */
 #[Fillable(['vendor_id', 'product_id', 'price'])]
-class VendorProduct extends Model
+class Offer extends Model
 {
-    /** @use HasFactory<VendorProductFactory> */
+    /** @use HasFactory<OfferFactory> */
     use HasFactory;
 
     /**

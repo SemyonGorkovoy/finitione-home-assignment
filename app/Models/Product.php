@@ -37,10 +37,10 @@ class Product extends Model
     /**
      * Every vendor's offer for this product, at that vendor's price.
      *
-     * @return HasMany<VendorProduct, $this>
+     * @return HasMany<Offer, $this>
      */
     public function offers(): HasMany
     {
-        return $this->hasMany(VendorProduct::class);
+        return $this->hasMany(Offer::class);
     }
 }

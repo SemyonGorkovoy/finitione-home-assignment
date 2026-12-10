@@ -1,14 +1,14 @@
 <?php
 
+use App\Models\Offer;
 use App\Models\Product;
 use App\Models\Vendor;
-use App\Models\VendorProduct;
 use App\Services\Pricing\LowestPriceResolver;
 use Illuminate\Support\Facades\DB;
 
-function offer(Product $product, Vendor $vendor, string $price): VendorProduct
+function offer(Product $product, Vendor $vendor, string $price): Offer
 {
-    return VendorProduct::factory()->for($product)->for($vendor)->create(['price' => $price]);
+    return Offer::factory()->for($product)->for($vendor)->create(['price' => $price]);
 }
 
 test('the cheapest vendor wins for each product', function () {
@@ -56,7 +56,7 @@ test('a price tie goes to the vendor with the lowest id', function () {
 });
 
 test('products without offers are left out', function () {
-    $withOffer = VendorProduct::factory()->create()->product;
+    $withOffer = Offer::factory()->create()->product;
     $withoutOffer = Product::factory()->create();
 
     $cheapest = app(LowestPriceResolver::class)->cheapestOffers([$withOffer->id, $withoutOffer->id]);
@@ -65,7 +65,7 @@ test('products without offers are left out', function () {
 });
 
 test('the vendor is loaded with the offer', function () {
-    $offer = VendorProduct::factory()->create();
+    $offer = Offer::factory()->create();
 
     $cheapest = app(LowestPriceResolver::class)->cheapestOffers([$offer->product_id]);
 
@@ -73,7 +73,7 @@ test('the vendor is loaded with the offer', function () {
 });
 
 test('any number of products costs two queries: offers and their vendors', function () {
-    $productIds = VendorProduct::factory()->count(5)->create()->pluck('product_id')->all();
+    $productIds = Offer::factory()->count(5)->create()->pluck('product_id')->all();
 
     DB::enableQueryLog();
     app(LowestPriceResolver::class)->cheapestOffers($productIds);

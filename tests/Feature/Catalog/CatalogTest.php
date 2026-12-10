@@ -1,9 +1,9 @@
 <?php
 
+use App\Models\Offer;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Vendor;
-use App\Models\VendorProduct;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Database\QueryException;
 
@@ -12,7 +12,7 @@ test('a product can be offered by several vendors at different prices', function
     $vendors = Vendor::factory()->count(3)->create();
 
     foreach ($vendors as $i => $vendor) {
-        VendorProduct::factory()->for($vendor)->for($product)->create(['price' => 10 + $i]);
+        Offer::factory()->for($vendor)->for($product)->create(['price' => 10 + $i]);
     }
 
     expect($product->offers()->count())->toBe(3)
@@ -20,16 +20,16 @@ test('a product can be offered by several vendors at different prices', function
 });
 
 test('a vendor cannot list the same product twice', function () {
-    $offer = VendorProduct::factory()->create();
+    $offer = Offer::factory()->create();
 
-    VendorProduct::factory()->create([
+    Offer::factory()->create([
         'vendor_id' => $offer->vendor_id,
         'product_id' => $offer->product_id,
     ]);
 })->throws(QueryException::class);
 
 test('price is stored and read as a two-decimal string', function () {
-    $offer = VendorProduct::factory()->create(['price' => '12.5']);
+    $offer = Offer::factory()->create(['price' => '12.5']);
 
     expect($offer->fresh()?->price)->toBe('12.50');
 });
@@ -41,11 +41,11 @@ test('a category that still has products cannot be deleted', function () {
 })->throws(QueryException::class);
 
 test('deleting a vendor removes its offers but keeps the products', function () {
-    $offer = VendorProduct::factory()->create();
+    $offer = Offer::factory()->create();
 
     $offer->vendor->delete();
 
-    expect(VendorProduct::count())->toBe(0)
+    expect(Offer::count())->toBe(0)
         ->and(Product::find($offer->product_id))->not->toBeNull();
 });
 
@@ -65,5 +65,5 @@ test('running the catalog seeder twice does not duplicate rows', function () {
 
     expect(Vendor::count())->toBe(4)
         ->and(Product::count())->toBe(12)
-        ->and(VendorProduct::count())->toBe(24);
+        ->and(Offer::count())->toBe(24);
 });

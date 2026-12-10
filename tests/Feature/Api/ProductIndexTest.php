@@ -1,10 +1,10 @@
 <?php
 
+use App\Models\Offer;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\User;
 use App\Models\Vendor;
-use App\Models\VendorProduct;
 
 test('guests cannot list products', function () {
     $this->getJson(route('api.products.index'))->assertUnauthorized();
@@ -19,9 +19,9 @@ test('each product is listed with its cheapest offer and how many other vendors 
         'image_url' => '/storage/products/wireless-mouse.jpg',
     ]);
     $cheap = Vendor::factory()->create(['name' => 'UrbanByte Electronics']);
-    VendorProduct::factory()->for($product)->for(Vendor::factory())->create(['price' => '24.99']);
-    VendorProduct::factory()->for($product)->for($cheap)->create(['price' => '21.50']);
-    VendorProduct::factory()->for($product)->for(Vendor::factory())->create(['price' => '23.00']);
+    Offer::factory()->for($product)->for(Vendor::factory())->create(['price' => '24.99']);
+    Offer::factory()->for($product)->for($cheap)->create(['price' => '21.50']);
+    Offer::factory()->for($product)->for(Vendor::factory())->create(['price' => '23.00']);
 
     $this->getJson(route('api.products.index'))
         ->assertOk()
@@ -41,7 +41,7 @@ test('each product is listed with its cheapest offer and how many other vendors 
 
 test('a product sold by one vendor has no other vendors', function () {
     $this->actingAs(User::factory()->create());
-    VendorProduct::factory()->create();
+    Offer::factory()->create();
 
     $this->getJson(route('api.products.index'))
         ->assertOk()
@@ -50,7 +50,7 @@ test('a product sold by one vendor has no other vendors', function () {
 
 test('products without offers are hidden', function () {
     $this->actingAs(User::factory()->create());
-    $listed = VendorProduct::factory()->create()->product;
+    $listed = Offer::factory()->create()->product;
     Product::factory()->create();
 
     $this->getJson(route('api.products.index'))
@@ -62,7 +62,7 @@ test('products without offers are hidden', function () {
 test('products are sorted by name and a missing image is null', function () {
     $this->actingAs(User::factory()->create());
     foreach (['Yoga Mat', 'Clean Code', 'French Press'] as $name) {
-        VendorProduct::factory()->for(Product::factory()->state(['name' => $name]))->create();
+        Offer::factory()->for(Product::factory()->state(['name' => $name]))->create();
     }
 
     $this->getJson(route('api.products.index'))
