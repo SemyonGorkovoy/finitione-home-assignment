@@ -2,6 +2,7 @@ import { usePage } from '@inertiajs/react';
 import { LogIn } from 'lucide-react';
 import { AppearanceToggle } from '@/components/appearance-toggle';
 import { Breadcrumbs } from '@/components/breadcrumbs';
+import { HeaderCartLink } from '@/components/header-cart-link';
 import { Button } from '@/components/ui/button';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import { CONTENT_COLUMN } from '@/lib/layout';
@@ -27,6 +28,7 @@ export function AppSidebarHeader({
                     <Breadcrumbs breadcrumbs={breadcrumbs} />
                 </div>
                 <div className="ml-auto flex items-center gap-2">
+                    <HeaderCartLink />
                     <AppearanceToggle />
                     {!auth.user && (
                         <Button size="sm" onClick={openLoginDialog}>
