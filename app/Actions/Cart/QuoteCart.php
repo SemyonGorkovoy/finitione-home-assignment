@@ -23,12 +23,13 @@ class QuoteCart
     ) {}
 
     /**
+     * @param  User|null  $customer  Null for a guest.
      * @param  list<array{product_id: int, quantity: int}>  $items  Validated cart items.
      *
      * @throws ValidationException When a product is unknown or has no offer
      *                             left, keyed by the line (items.N.product_id).
      */
-    public function handle(User $customer, array $items): CartQuote
+    public function handle(?User $customer, array $items): CartQuote
     {
         $productIds = array_column($items, 'product_id');
         $products = Product::query()->findMany($productIds)->keyBy('id');

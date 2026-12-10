@@ -5,9 +5,21 @@ use App\Models\Order;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('guests are sent to the login page', function (string $route) {
-    $this->get(route($route))->assertRedirect(route('login'));
-})->with(['shop', 'cart', 'checkout']);
+test('the site root opens the shop', function () {
+    $this->get('/')->assertRedirect('/shop');
+});
+
+test('guests can browse, fill a cart and review it', function (string $route, string $component) {
+    $this->get(route($route))
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component($component)
+            ->where('auth.user', null));
+})->with([
+    ['shop', 'shop'],
+    ['cart', 'cart'],
+    ['checkout', 'checkout'],
+]);
 
 test('guests are sent to the login page from an order', function () {
     $order = Order::factory()->create();

@@ -6,7 +6,7 @@ use App\Models\User;
 use Laravel\Pennant\Attributes\Name;
 
 /**
- * Switches quantity discounts (QuantityDiscountRule) on or off, per customer.
+ * Switches quantity discounts (QuantityDiscountRule) on or off, per customer. Guests share one value.
  *
  * A customer starts with config('discounts.flags.quantity'), which is on unless
  * DISCOUNTS_QUANTITY_ENABLED=false. Switch one customer with
@@ -19,7 +19,7 @@ class QuantityDiscounts
     /**
      * The value for a customer whose flag hasn't been stored yet.
      */
-    public function resolve(User $user): bool
+    public function resolve(?User $user): bool
     {
         return (bool) config('discounts.flags.quantity', true);
     }

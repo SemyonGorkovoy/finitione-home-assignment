@@ -10,12 +10,14 @@ function soldProductId(): int
     return Offer::factory()->create()->product_id;
 }
 
-test('guests cannot get a cart quote', function () {
-    $product = Offer::factory()->create()->product;
+test('guests can get a cart quote', function () {
+    $product = Offer::factory()->create(['price' => '12.50'])->product;
 
     $this->postJson(route('api.cart.quote'), [
-        'items' => [['product_id' => $product->id, 'quantity' => 1]],
-    ])->assertUnauthorized();
+        'items' => [['product_id' => $product->id, 'quantity' => 2]],
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.total', '25.00');
 });
 
 test('each line is priced at its cheapest vendor and the total adds up', function () {

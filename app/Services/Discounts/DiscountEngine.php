@@ -39,9 +39,10 @@ class DiscountEngine
 
     /**
      * @param  list<CartLine>  $lines
+     * @param  User|null  $customer  Null for a guest, whose flags are shared.
      * @return list<AppliedDiscount|null> One entry per line, in the same order.
      */
-    public function bestDiscounts(array $lines, User $customer): array
+    public function bestDiscounts(array $lines, ?User $customer): array
     {
         if ($lines === []) {
             return [];
@@ -59,7 +60,7 @@ class DiscountEngine
      *
      * @return Collection<int, DiscountRule>
      */
-    private function dealsFor(User $customer): Collection
+    private function dealsFor(?User $customer): Collection
     {
         // A deal whose type no rule handles (a removed rule, a typo) is skipped.
         $deals = DiscountRule::query()

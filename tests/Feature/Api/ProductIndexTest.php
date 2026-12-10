@@ -6,8 +6,12 @@ use App\Models\ProductCategory;
 use App\Models\User;
 use App\Models\Vendor;
 
-test('guests cannot list products', function () {
-    $this->getJson(route('api.products.index'))->assertUnauthorized();
+test('guests can list products', function () {
+    Offer::factory()->create();
+
+    $this->getJson(route('api.products.index'))
+        ->assertOk()
+        ->assertJsonCount(1, 'data');
 });
 
 test('each product is listed with its cheapest offer and how many other vendors sell it', function () {

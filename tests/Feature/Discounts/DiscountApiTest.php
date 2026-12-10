@@ -194,3 +194,24 @@ test('pricing a cart takes the same number of queries whatever its size', functi
 
     expect($queriesFor($items))->toBe($queriesFor(array_slice($items, 0, 2)));
 });
+
+test('guests get the deals that don\'t depend on who they are', function () {
+    $cart = discountedCart();
+    DiscountRule::factory()->loyalty(1, 50)->create();
+
+    // As a logged-in customer with an earlier order, loyalty's 50% would win
+    // every line. A guest has no orders, so only category and quantity apply.
+    $this->postJson(route('api.cart.quote'), ['items' => $cart['items']])
+        ->assertOk()
+        ->assertJsonPath('data.lines.*.discount.name', ['10% off Home & Kitchen', 'Buy 5 or more, save 15%', null])
+        ->assertJsonPath('data.total', '149.40');
+});
+
+test('guests cannot place an order, even with a priced cart', function () {
+    $cart = discountedCart();
+
+    $this->postJson(route('api.cart.quote'), ['items' => $cart['items']])->assertOk();
+    $this->postJson(route('api.checkout'), ['items' => $cart['items']])->assertUnauthorized();
+
+    expect(Order::count())->toBe(0);
+});
