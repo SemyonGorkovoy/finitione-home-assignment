@@ -36,3 +36,17 @@ jobs:
 
       - name: Run CI Checks
         run: composer ci:check
+
+  deploy:
+    needs: ci
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: production
+      cancel-in-progress: false
+
+    steps:
+      - name: Trigger Laravel Cloud deployment
+        env:
+          DEPLOY_HOOK: ${{ secrets.LARAVEL_CLOUD_DEPLOY_HOOK }}
+        run: curl --fail --silent --show-error -X POST "${DEPLOY_HOOK}?commit_hash=${GITHUB_SHA}"
