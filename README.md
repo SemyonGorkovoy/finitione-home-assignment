@@ -1,5 +1,9 @@
 # finitione-home-assignment
 
+[![tests](https://github.com/SemyonGorkovoy/finitione-home-assignment/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/SemyonGorkovoy/finitione-home-assignment/actions/workflows/tests.yml)
+
+**Live demo:** https://finitione-home-assignment-production-mtf90o.laravel.cloud/shop (log in as **test@example.com / password**)
+
 Multi-vendor order processing with cheapest-offer pricing and a discount rule engine. Laravel 13, React 19, Inertia v3, TypeScript. Task: [SPEC.md](SPEC.md).
 
 Each product goes to its cheapest vendor, each line gets its best discount, and the order splits into one sub-order per vendor, each with a queued `NotifyVendorJob`.
@@ -35,7 +39,20 @@ Guests can browse and fill the cart. To order, log in as **test@example.com / pa
 4. **Order page:** each sub-order flips from "Notification queued" to "Vendor notified" (logged in `storage/logs/laravel.log`).
 5. **Loyalty:** from your fourth order, 5% off lines with no better deal. Logged-in customers only.
 
-## Deployment
+## CI/CD
+
+[GitHub Actions](.github/workflows/tests.yml) runs on every push and pull request:
+
+1. **`ci`** builds the app from a fresh checkout (`composer setup`) and runs `composer ci:check`: formatting and lint (`vp check`), TypeScript, Pint, PHPStan level 7 and the Pest suite.
+2. **`deploy`** runs only for pushes to `main`, and only if `ci` passed. It calls a [Laravel Cloud](https://cloud.laravel.com) deploy hook (repository secret `LARAVEL_CLOUD_DEPLOY_HOOK`) with the commit hash, so Cloud releases exactly the commit that was tested. Cloud's own push-to-deploy is off, so a failing commit never goes live.
+
+Laravel Cloud builds and runs the app:
+
+- **Build:** `composer install --no-dev`, `npm ci`, `npm run build:ssr`, `php artisan optimize`
+- **Deploy:** `php artisan migrate --force`, `php artisan db:seed --force` (the seeders are idempotent)
+- **Runtime:** MySQL 8.4, Inertia SSR, and one `queue:work` background process for `NotifyVendorJob`. Logs go to stderr (Cloud's Logs page).
+
+## Deployment on your own server
 
 On a Linux server with PHP-FPM, nginx and Supervisor:
 
