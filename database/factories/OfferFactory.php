@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Models\Offer;
 use App\Models\Product;
 use App\Models\Vendor;
-use App\Models\Offer;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
