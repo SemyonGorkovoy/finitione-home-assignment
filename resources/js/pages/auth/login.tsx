@@ -12,6 +12,12 @@ import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import PasskeyVerify from '@/components/passkey-verify';
 
+/**
+ * The seeded demo account (DatabaseSeeder), pre-filled so reviewers can log
+ * straight in. This is a sample project; auth is not what it demonstrates.
+ */
+const DEMO_LOGIN = { email: 'test@example.com', password: 'password' };
+
 type Props = {
     status?: string;
     canResetPassword: boolean;
@@ -43,6 +49,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     tabIndex={1}
                                     autoComplete="email"
                                     placeholder="email@example.com"
+                                    defaultValue={DEMO_LOGIN.email}
                                 />
                                 <InputError message={errors.email} />
                             </div>
@@ -67,6 +74,7 @@ export default function Login({ status, canResetPassword }: Props) {
                                     tabIndex={2}
                                     autoComplete="current-password"
                                     placeholder="Password"
+                                    defaultValue={DEMO_LOGIN.password}
                                 />
                                 <InputError message={errors.password} />
                             </div>
