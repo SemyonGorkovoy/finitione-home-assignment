@@ -99,6 +99,9 @@ function Review({
             onSuccess: ({ data: order }) => {
                 onPlaced();
                 clear();
+                toast.success(`Order #${order.id} placed`, {
+                    description: 'Vendors will be notified shortly.',
+                });
                 router.visit(orders.show(order.id), { replace: true });
             },
             // A 422: the cart changed under us (a product sold out, say).
