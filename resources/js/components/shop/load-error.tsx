@@ -5,9 +5,11 @@ import { Button } from '@/components/ui/button';
 /** Shown when a page's data failed to load, with a way to try again. */
 export function LoadError({
     title,
+    description = 'Check your connection and try again.',
     onRetry,
 }: {
     title: string;
+    description?: string;
     onRetry: () => void;
 }) {
     return (
@@ -15,7 +17,7 @@ export function LoadError({
             <AlertCircleIcon />
             <AlertTitle>{title}</AlertTitle>
             <AlertDescription>
-                <p>Check your connection and try again.</p>
+                <p>{description}</p>
                 <Button
                     variant="outline"
                     size="sm"

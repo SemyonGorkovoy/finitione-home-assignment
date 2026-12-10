@@ -122,7 +122,8 @@ test('an unknown product is rejected', function () {
         'items' => [['product_id' => 999, 'quantity' => 1]],
     ])
         ->assertUnprocessable()
-        ->assertOnlyJsonValidationErrors(['items.0.product_id']);
+        ->assertOnlyJsonValidationErrors(['items.0.product_id'])
+        ->assertJsonValidationErrors(['items.0.product_id' => 'This product is no longer available.']);
 });
 
 test('an invalid cart is rejected', function (array $body, string $error) {

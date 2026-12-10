@@ -30,6 +30,18 @@ class CartRequest extends FormRequest
     }
 
     /**
+     * The cart page shows these next to the line they belong to.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'items.*.product_id.exists' => 'This product is no longer available.',
+        ];
+    }
+
+    /**
      * The validated items, with integer ids and quantities.
      *
      * @return list<array{product_id: int, quantity: int}>
