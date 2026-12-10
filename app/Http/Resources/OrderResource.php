@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Http\Resources\Concerns\PresentsDiscountTotal;
 use App\Models\Order;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -16,6 +17,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class OrderResource extends JsonResource
 {
+    use PresentsDiscountTotal;
+
     /**
      * @return array<string, mixed>
      */
@@ -24,7 +27,7 @@ class OrderResource extends JsonResource
         return [
             'id' => $this->resource->id,
             'subtotal' => (string) $this->resource->subtotal()->toScale(2),
-            'discount_total' => $this->resource->discount_total,
+            'discount_total' => $this->discountTotal($this->resource->discount_total),
             'total' => $this->resource->total,
             'created_at' => $this->resource->created_at?->toIso8601String(),
             'sub_orders' => SubOrderResource::collection($this->resource->subOrders),

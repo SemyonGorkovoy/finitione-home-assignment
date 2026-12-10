@@ -54,12 +54,13 @@ export type LineDiscount = {
  */
 export type Totals = {
     subtotal: Money;
-    discount_total: Money;
+    /** Null when nothing is discounted, like a line's `discount`. */
+    discount_total: Money | null;
     total: Money;
 };
 
 /** A priced line. `subtotal` is before the discount, `line_total` after it. */
-type PricedLine = {
+export type PricedLine = {
     product: ProductSummary;
     quantity: number;
     unit_price: Money;

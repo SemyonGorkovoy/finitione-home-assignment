@@ -1,4 +1,5 @@
 import { AlertCircleIcon, ImageOff, X } from 'lucide-react';
+import { DiscountBadge, LinePrice } from '@/components/shop/price';
 import { QuantityStepper } from '@/components/shop/quantity-stepper';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -41,11 +42,16 @@ export function CartLine({
             )}
 
             <div className="flex flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <div className="min-w-40 flex-1 space-y-0.5">
+                <div className="min-w-40 flex-1 space-y-1">
                     <h3 className="leading-snug font-medium">{product.name}</h3>
                     <p className={cn('text-sm text-muted-foreground', dimmed)}>
                         from {vendor.name} · {formatMoney(line.unit_price)} each
                     </p>
+                    {line.discount && (
+                        <div className={dimmed}>
+                            <DiscountBadge discount={line.discount} />
+                        </div>
+                    )}
                 </div>
 
                 <QuantityStepper
@@ -57,14 +63,10 @@ export function CartLine({
                     label={product.name}
                 />
 
-                <p
-                    className={cn(
-                        'min-w-24 text-right font-semibold tabular-nums',
-                        dimmed,
-                    )}
-                >
-                    {formatMoney(line.line_total)}
-                </p>
+                <LinePrice
+                    line={line}
+                    className={cn('min-w-24 text-right', dimmed)}
+                />
 
                 <Button
                     variant="ghost"

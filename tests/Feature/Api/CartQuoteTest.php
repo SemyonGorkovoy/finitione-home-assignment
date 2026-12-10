@@ -71,18 +71,18 @@ test('each line is priced at its cheapest vendor and the total adds up', functio
                 [
                     'vendor' => ['id' => $urbanByte->id, 'name' => 'UrbanByte Electronics'],
                     'subtotal' => '43.00',
-                    'discount_total' => '0.00',
+                    'discount_total' => null,
                     'total' => '43.00',
                 ],
                 [
                     'vendor' => ['id' => $homeNest->id, 'name' => 'HomeNest Supplies'],
                     'subtotal' => '89.85',
-                    'discount_total' => '0.00',
+                    'discount_total' => null,
                     'total' => '89.85',
                 ],
             ],
             'subtotal' => '132.85',
-            'discount_total' => '0.00',
+            'discount_total' => null,
             'total' => '132.85',
         ]]);
 });

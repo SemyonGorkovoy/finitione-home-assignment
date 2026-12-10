@@ -1,27 +1,22 @@
 import { Head, Link, router, useHttp } from '@inertiajs/react';
-import { ImageOff, ShoppingCart, Store } from 'lucide-react';
+import { ShoppingCart, Store } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import Heading from '@/components/heading';
 import { LoadError } from '@/components/shop/load-error';
+import { TotalsRows } from '@/components/shop/price';
+import { PricedLineRow } from '@/components/shop/priced-line';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useCartQuote } from '@/hooks/use-cart-quote';
-import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { cart, checkout, shop } from '@/routes';
 import api from '@/routes/api';
 import orders from '@/routes/orders';
 import { useCart } from '@/stores/cart';
-import type {
-    ApiResource,
-    CartItem,
-    CartQuote,
-    CartQuoteLine,
-    Order,
-} from '@/types';
+import type { ApiResource, CartItem, CartQuote, Order } from '@/types';
 
 export default function Checkout() {
     const items = useCart((state) => state.items);
@@ -153,17 +148,15 @@ function Review({
             </div>
 
             <Card className="gap-4 p-4 lg:sticky lg:top-4 lg:w-72">
-                <div className="flex items-baseline justify-between">
-                    <span className="font-medium">Total</span>
-                    <span
+                <div aria-live="polite">
+                    <TotalsRows
+                        totals={quote}
+                        size="lg"
                         className={cn(
-                            'text-xl font-semibold tabular-nums transition-opacity',
+                            'transition-opacity',
                             stale && 'opacity-50',
                         )}
-                        aria-live="polite"
-                    >
-                        {formatMoney(quote.total)}
-                    </span>
+                    />
                 </div>
                 <p className="text-sm text-muted-foreground">
                     {quote.vendors.length === 1
@@ -192,7 +185,7 @@ function Review({
 
 /** One card per vendor: the sub-orders checkout will create. */
 function VendorGroups({ quote }: { quote: CartQuote }) {
-    return quote.vendors.map(({ vendor, total }) => (
+    return quote.vendors.map(({ vendor, ...totals }) => (
         <Card key={vendor.id} className="gap-0 py-0">
             <div className="flex items-center gap-2 border-b px-4 py-3">
                 <Store className="size-4 text-muted-foreground" aria-hidden />
@@ -202,46 +195,16 @@ function VendorGroups({ quote }: { quote: CartQuote }) {
                 {quote.lines
                     .filter((line) => line.vendor.id === vendor.id)
                     .map((line) => (
-                        <ReviewLine key={line.product.id} line={line} />
+                        <PricedLineRow key={line.product.id} line={line} />
                     ))}
             </ul>
-            <div className="flex justify-between border-t px-4 py-3 text-sm">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span className="font-medium tabular-nums">
-                    {formatMoney(total)}
-                </span>
-            </div>
+            <TotalsRows
+                totals={totals}
+                label="Vendor total"
+                className="border-t px-4 py-3"
+            />
         </Card>
     ));
-}
-
-function ReviewLine({ line }: { line: CartQuoteLine }) {
-    const { product } = line;
-
-    return (
-        <li className="flex items-center gap-4 px-4 py-3">
-            {product.image_url === null ? (
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                    <ImageOff className="size-5" aria-hidden />
-                </div>
-            ) : (
-                <img
-                    src={product.image_url}
-                    alt=""
-                    className="size-12 shrink-0 rounded-md bg-muted object-cover"
-                />
-            )}
-            <div className="flex-1">
-                <p className="leading-snug font-medium">{product.name}</p>
-                <p className="text-sm text-muted-foreground tabular-nums">
-                    {line.quantity} × {formatMoney(line.unit_price)}
-                </p>
-            </div>
-            <p className="font-semibold tabular-nums">
-                {formatMoney(line.line_total)}
-            </p>
-        </li>
-    );
 }
 
 function VendorGroupSkeleton() {

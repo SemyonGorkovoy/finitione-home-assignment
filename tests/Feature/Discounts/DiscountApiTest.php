@@ -114,7 +114,7 @@ test('the loyalty discount starts with the customer\'s fourth order', function (
     foreach (range(1, 3) as $order) {
         $this->postJson(route('api.checkout'), ['items' => $items])
             ->assertCreated()
-            ->assertJsonPath('data.discount_total', '0.00');
+            ->assertJsonPath('data.discount_total', null);
     }
 
     $this->postJson(route('api.checkout'), ['items' => $items])

@@ -1,8 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
-import { BellRing, CircleCheck, ImageOff, Store } from 'lucide-react';
+import { BellRing, CircleCheck, Store } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Heading from '@/components/heading';
 import { LoadError } from '@/components/shop/load-error';
+import { TotalsRows } from '@/components/shop/price';
+import { PricedLineRow } from '@/components/shop/priced-line';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -10,10 +12,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useApiGet } from '@/hooks/use-api-get';
 import { formatDateTime } from '@/lib/date';
-import { formatMoney } from '@/lib/money';
 import { shop } from '@/routes';
 import api from '@/routes/api';
-import type { Order, OrderItem, SubOrder } from '@/types';
+import type { Order, SubOrder } from '@/types';
 
 type Props = {
     orderId: number;
@@ -103,12 +104,7 @@ function OrderDetails({ order, waiting }: { order: Order; waiting: boolean }) {
             </div>
 
             <Card className="gap-4 p-4 lg:w-72">
-                <div className="flex items-baseline justify-between">
-                    <span className="font-medium">Total</span>
-                    <span className="text-xl font-semibold tabular-nums">
-                        {formatMoney(order.total)}
-                    </span>
-                </div>
+                <TotalsRows totals={order} size="lg" />
                 <p className="text-sm text-muted-foreground">
                     {order.sub_orders.length === 1
                         ? 'Sent to one vendor.'
@@ -149,15 +145,14 @@ function SubOrderCard({
             </div>
             <ul className="divide-y">
                 {subOrder.items.map((item) => (
-                    <OrderLine key={item.id} item={item} />
+                    <PricedLineRow key={item.id} line={item} />
                 ))}
             </ul>
-            <div className="flex justify-between border-t px-4 py-3 text-sm">
-                <span className="text-muted-foreground">Subtotal</span>
-                <span className="font-medium tabular-nums">
-                    {formatMoney(subOrder.total)}
-                </span>
-            </div>
+            <TotalsRows
+                totals={subOrder}
+                label="Vendor total"
+                className="border-t px-4 py-3"
+            />
         </Card>
     );
 }
@@ -186,35 +181,6 @@ function NotificationStatus({
             {waiting ? <Spinner /> : <BellRing aria-hidden />}
             Notification queued
         </Badge>
-    );
-}
-
-function OrderLine({ item }: { item: OrderItem }) {
-    const { product } = item;
-
-    return (
-        <li className="flex items-center gap-4 px-4 py-3">
-            {product.image_url === null ? (
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                    <ImageOff className="size-5" aria-hidden />
-                </div>
-            ) : (
-                <img
-                    src={product.image_url}
-                    alt=""
-                    className="size-12 shrink-0 rounded-md bg-muted object-cover"
-                />
-            )}
-            <div className="flex-1">
-                <p className="leading-snug font-medium">{product.name}</p>
-                <p className="text-sm text-muted-foreground tabular-nums">
-                    {item.quantity} × {formatMoney(item.unit_price)}
-                </p>
-            </div>
-            <p className="font-semibold tabular-nums">
-                {formatMoney(item.line_total)}
-            </p>
-        </li>
     );
 }
 

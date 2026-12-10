@@ -7,11 +7,11 @@ import {
     UnavailableCartLine,
 } from '@/components/shop/cart-line';
 import { LoadError } from '@/components/shop/load-error';
+import { TotalsRows } from '@/components/shop/price';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCartQuote } from '@/hooks/use-cart-quote';
-import { formatMoney } from '@/lib/money';
 import { cn } from '@/lib/utils';
 import { cart, checkout, shop } from '@/routes';
 import { useCart } from '@/stores/cart';
@@ -98,24 +98,27 @@ function CartContents({ items }: { items: CartItem[] }) {
             </div>
 
             <Card className="gap-4 p-4 lg:w-72">
-                <div className="flex items-baseline justify-between">
-                    <span className="font-medium">Total</span>
-                    {!hasAvailable ? (
-                        <span className="text-muted-foreground">—</span>
-                    ) : quote ? (
-                        <span
+                {hasAvailable && quote ? (
+                    <div aria-live="polite">
+                        <TotalsRows
+                            totals={quote}
+                            size="lg"
                             className={cn(
-                                'text-xl font-semibold tabular-nums transition-opacity',
+                                'transition-opacity',
                                 stale && 'opacity-50',
                             )}
-                            aria-live="polite"
-                        >
-                            {formatMoney(quote.total)}
-                        </span>
-                    ) : (
-                        <Skeleton className="h-7 w-24" />
-                    )}
-                </div>
+                        />
+                    </div>
+                ) : (
+                    <div className="flex items-baseline justify-between">
+                        <span className="font-medium">Total</span>
+                        {hasAvailable ? (
+                            <Skeleton className="h-7 w-24" />
+                        ) : (
+                            <span className="text-muted-foreground">—</span>
+                        )}
+                    </div>
+                )}
 
                 {hasUnavailable && (
                     <p className="text-sm text-muted-foreground">
