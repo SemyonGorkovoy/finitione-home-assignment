@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Requests\CartRequest;
 use App\Models\Order;
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -52,4 +53,12 @@ test('logging in lands on the shop', function () {
         'email' => $user->email,
         'password' => 'password',
     ])->assertRedirect(route('shop', absolute: false));
+});
+
+test('pages get the cart quantity limit the API enforces', function () {
+    $this->actingAs(User::factory()->create());
+
+    $this->get(route('shop'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('cart.maxQuantity', CartRequest::MAX_QUANTITY));
 });

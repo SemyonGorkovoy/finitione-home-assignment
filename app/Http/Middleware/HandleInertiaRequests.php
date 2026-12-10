@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Http\Requests\CartRequest;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,6 +41,11 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+            ],
+            // The cart's limits, from the request that validates the cart, so the
+            // frontend shows the same limit the API enforces.
+            'cart' => [
+                'maxQuantity' => CartRequest::MAX_QUANTITY,
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

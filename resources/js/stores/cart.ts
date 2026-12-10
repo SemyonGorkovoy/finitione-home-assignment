@@ -1,10 +1,8 @@
+import { usePage } from '@inertiajs/react';
 import { useEffect } from 'react';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { CartItem } from '@/types';
-
-/** The API's limit per line (CartRequest::MAX_QUANTITY). */
-export const MAX_QUANTITY = 99;
 
 type CartState = {
     items: CartItem[];
@@ -21,6 +19,9 @@ type CartState = {
 /**
  * The cart, kept in the browser's localStorage until checkout. It holds only
  * product ids and quantities: prices and vendors come from the server's quote.
+ *
+ * The store keeps quantities whole and at least 1. The upper limit belongs to
+ * the backend: the UI stops at useMaxQuantity(), and the API rejects more.
  */
 export const useCart = create<CartState>()(
     persist(
@@ -84,18 +85,21 @@ export const useCartCount = (): number =>
         state.items.reduce((count, item) => count + item.quantity, 0),
     );
 
-/** Sets one line's quantity within 0–MAX_QUANTITY; 0 drops the line. */
+/** The largest quantity per cart line, shared by the backend (CartRequest). */
+export const useMaxQuantity = (): number => usePage().props.cart.maxQuantity;
+
+/** Sets one line's quantity, as a whole number; 0 or less drops the line. */
 function withQuantity(
     items: CartItem[],
     productId: number,
     quantity: number,
 ): CartItem[] {
-    const clamped = Math.min(Math.max(Math.trunc(quantity), 0), MAX_QUANTITY);
+    const whole = Math.max(Math.trunc(quantity), 0);
 
-    return clamped === 0
+    return whole === 0
         ? items.filter((i) => i.product_id !== productId)
         : items.map((i) =>
-              i.product_id === productId ? { ...i, quantity: clamped } : i,
+              i.product_id === productId ? { ...i, quantity: whole } : i,
           );
 }
 
@@ -122,8 +126,7 @@ function isCartItem(item: unknown): item is CartItem {
         productId > 0 &&
         typeof quantity === 'number' &&
         Number.isInteger(quantity) &&
-        quantity >= 1 &&
-        quantity <= MAX_QUANTITY
+        quantity >= 1
     );
 }
 

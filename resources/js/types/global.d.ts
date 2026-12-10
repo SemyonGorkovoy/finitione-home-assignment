@@ -11,6 +11,10 @@ declare module '@inertiajs/core' {
         sharedPageProps: {
             name: string;
             auth: Auth;
+            cart: {
+                /** Largest quantity per cart line; the API rejects more (CartRequest). */
+                maxQuantity: number;
+            };
             sidebarOpen: boolean;
             [key: string]: unknown;
         };
