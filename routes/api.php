@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\CartQuoteController;
 use App\Http\Controllers\Api\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -9,4 +10,5 @@ use Illuminate\Support\Facades\Route;
 */
 Route::middleware('auth:sanctum')->name('api.')->group(function () {
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+    Route::post('/cart/quote', CartQuoteController::class)->name('cart.quote');
 });
