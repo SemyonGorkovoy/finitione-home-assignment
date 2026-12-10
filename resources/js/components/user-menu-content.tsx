@@ -1,5 +1,6 @@
 import { Link, router } from '@inertiajs/react';
 import { LogOut, Settings } from 'lucide-react';
+import { toast } from 'sonner';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -52,6 +53,7 @@ export function UserMenuContent({ user }: Props) {
                     href={logout()}
                     as="button"
                     onClick={handleLogout}
+                    onSuccess={() => toast.success('You are logged out.')}
                     data-test="logout-button"
                 >
                     <LogOut className="mr-2" />
