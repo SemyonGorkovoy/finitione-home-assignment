@@ -2,7 +2,7 @@
 
 [![tests](https://github.com/SemyonGorkovoy/finitione-home-assignment/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/SemyonGorkovoy/finitione-home-assignment/actions/workflows/tests.yml)
 
-**Live demo:** https://finitione-home-assignment-production-mtf90o.laravel.cloud/shop (log in as **test@example.com / password**)
+**Live demo:** https://finitione-home-assignment-production-mtf90o.laravel.cloud/shop (log in as **test@example.com / password**). Deployed by CI/CD: every merge to `main` that passes GitHub Actions is released on Laravel Cloud (see [CI/CD](#cicd)). `main` is protected by a GitHub ruleset: no direct or force pushes, so every change arrives through a pull request that passes `ci`.
 
 Multi-vendor order processing with cheapest-offer pricing and a discount rule engine. Laravel 13, React 19, Inertia v3, TypeScript. Task: [SPEC.md](SPEC.md).
 
