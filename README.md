@@ -1,30 +1,122 @@
 # finitione-home-assignment
 
-Home assignment for a job application: multi-vendor order processing with a cheapest-offer pricing engine, built with Laravel 13 and React (Inertia).
+Multi-vendor order processing with cheapest-offer pricing and a discount rule engine. Laravel 13, React 19, Inertia v3, TypeScript. Task: [SPEC.md](SPEC.md).
+
+Each product goes to its cheapest vendor, each line gets its best discount, and the order splits into one sub-order per vendor, each with a queued `NotifyVendorJob`.
 
 ## Requirements
 
-- PHP 8.3 or newer (developed on 8.5) and Composer
-- Node.js 22 or newer
-- SQLite. The database is a file in `database/`, so no database server is needed.
+PHP 8.3+ with Composer, Node.js 22+ with npm, and SQLite (a file, no server needed).
 
-## Setup
+## Local setup
 
 ```bash
-composer setup     # dependencies, .env, app key, migrations, storage link, frontend build
-php artisan db:seed  # demo catalog, plus a test user: test@example.com / password
+composer install
+cp .env.example .env             # set APP_URL to the address you'll open, e.g. http://127.0.0.1:8000
+php artisan key:generate
+php artisan migrate --seed       # creates database/database.sqlite and demo data
+php artisan storage:link         # product images
+npm install
+npm run build
 ```
 
-## Product images and the storage link
-
-Each product has a single image, stored as one `image_url` column on `products`. There is deliberately no image table or gallery: this is a small project, and one picture per product is enough to make the shop look good.
-
-Product images are stored in `storage/app/public/products` and served at `/storage/products/...`. That URL only works through a symlink from `public/storage` to `storage/app/public`.
-
-`composer setup` creates the link. The link itself isn't committed to git, so **every new environment or deployment needs it created once**:
+Run it:
 
 ```bash
+composer run dev                 # php artisan serve + queue:listen + npm run dev
+```
+
+Guests can browse and fill the cart. To order, log in as **test@example.com / password** (pre-filled). Without the queue worker, vendor notifications stay "queued".
+
+## Things to try
+
+1. **Shop:** cheapest offer per product. "Designing Data-Intensive Applications" shows the tie-break (same price, lowest vendor id wins).
+2. **Discounts:** a Home & Kitchen product gets 10% off; any line of 5+ gets 15% off. The best one wins, no stacking.
+3. **Review order:** lines grouped by vendor, as the sub-orders will be. Guests log in from a dialog without leaving the page.
+4. **Order page:** each sub-order flips from "Notification queued" to "Vendor notified" (logged in `storage/logs/laravel.log`).
+5. **Loyalty:** from your fourth order, 5% off lines with no better deal. Logged-in customers only.
+
+## Deployment
+
+On a Linux server with PHP-FPM, nginx and Supervisor:
+
+```bash
+git clone <repository-url> /var/www/finitione && cd /var/www/finitione
+composer install --no-dev --optimize-autoloader
+cp .env.example .env && php artisan key:generate   # then edit .env, see below
+npm ci && npm run build:ssr      # needs PHP and .env: the build generates typed routes
+php artisan migrate --force
+php artisan db:seed --force      # optional demo data; change the demo password on a public server
 php artisan storage:link
+php artisan optimize
+sudo chown -R www-data:www-data storage bootstrap/cache database
 ```
 
-Without it, every product image returns 404. Image sources and licenses are listed in [CREDITS.md](CREDITS.md).
+`.env`: `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL=https://your-domain` (the API uses the session cookie, so it must match the browser's host), and `SESSION_SECURE_COOKIE=true` with HTTPS. Sessions, cache and queue use the database, so no Redis is needed.
+
+nginx: document root `public/`, everything else to `index.php`, as in [Laravel's deployment guide](https://laravel.com/docs/deployment#nginx).
+
+Supervisor keeps the queue worker and the SSR server running:
+
+```ini
+[program:finitione-queue]
+command=php /var/www/finitione/artisan queue:work --tries=3
+user=www-data
+autorestart=true
+
+[program:finitione-ssr]
+command=php /var/www/finitione/artisan inertia:start-ssr
+user=www-data
+autorestart=true
+```
+
+If the SSR server is down, pages render in the browser instead.
+
+To update:
+
+```bash
+php artisan down
+git pull
+composer install --no-dev --optimize-autoloader
+npm ci && npm run build:ssr
+php artisan migrate --force && php artisan optimize
+php artisan queue:restart && php artisan inertia:stop-ssr   # Supervisor restarts both
+php artisan up
+```
+
+## Spec → code
+
+| Requirement                          | Where                                                                                                                                   |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Cart input                           | `POST /api/cart/quote`, `POST /api/checkout` ([CartRequest](app/Http/Requests/CartRequest.php))                                         |
+| Lowest price per product             | [LowestPriceResolver](app/Services/Pricing/LowestPriceResolver.php)                                                                     |
+| Discount rules, resolved dynamically | [DiscountEngine](app/Services/Discounts/DiscountEngine.php), rules tagged in [AppServiceProvider](app/Providers/AppServiceProvider.php) |
+| Order and sub-orders per vendor      | [PlaceOrder](app/Actions/Orders/PlaceOrder.php)                                                                                         |
+| `NotifyVendorJob` per sub-order      | [NotifyVendorJob](app/Jobs/NotifyVendorJob.php)                                                                                         |
+| `DiscountRuleInterface` and rules    | [app/Services/Discounts](app/Services/Discounts) (category, quantity, loyalty)                                                          |
+| Frontend                             | [resources/js/pages](resources/js/pages): `shop`, `cart`, `checkout`, `orders/show`                                                     |
+| Tests                                | [tests/Feature](tests/Feature), 135 Pest tests                                                                                          |
+
+## Design notes
+
+- **Pricing:** prices live only in `offers` (vendor × product). Lowest price wins, ties go to the lowest vendor id. The client never sends prices; checkout re-prices on the server.
+- **Money:** `decimal(10,2)` columns, `BigDecimal` arithmetic, two-decimal strings in the API. The frontend only formats.
+- **Cart:** product ids and quantities in localStorage. The server prices it on request with the same code as checkout, so the review and the order can't disagree.
+- **Checkout:** one transaction. Items snapshot price and discount. Jobs use `ShouldQueueAfterCommit`, so a rolled-back order notifies no one.
+- **Discounts:** a rule type is a class, a deal is a row in `discount_rules` (JSON settings), so a new deal needs no code. Each line takes its single best discount, applied after the vendor is picked. Each rule type has a [Pennant](https://laravel.com/docs/pennant) flag (`DISCOUNTS_*_ENABLED`).
+- **Performance:** a quote is 7 queries whatever the cart size (tested with 2 vs 40 lines).
+- **Auth:** session cookie, no tokens. Products and quotes are public (rate-limited); checkout and orders need a login.
+
+## Checks
+
+```bash
+php artisan test --compact
+vendor/bin/pint --test
+vendor/bin/phpstan analyse --memory-limit=1G
+npm run types:check
+npm run check
+```
+
+## Out of scope
+
+Payments, stock, shipping, vendor screens, and an admin screen for deals. Image credits: [CREDITS.md](CREDITS.md).

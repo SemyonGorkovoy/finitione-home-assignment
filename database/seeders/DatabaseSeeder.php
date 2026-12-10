@@ -18,11 +18,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        // Not a factory: factories use Faker, which a production install
+        // (composer install --no-dev) leaves out.
         if (User::query()->where('email', 'test@example.com')->doesntExist()) {
-            User::factory()->create([
+            (new User)->forceFill([
                 'name' => 'Test User',
                 'email' => 'test@example.com',
-            ]);
+                'password' => 'password', // hashed by the model's cast
+                'email_verified_at' => now(),
+            ])->save();
         }
 
         $this->call([CatalogSeeder::class, DiscountRuleSeeder::class]);
