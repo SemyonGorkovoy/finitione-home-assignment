@@ -2,9 +2,10 @@
 
 use App\Models\User;
 
-// The login dialog posts JSON to Fortify's login route and reads `two_factor`.
+// The login dialog posts JSON to Fortify's login route. Two-factor
+// authentication is off, so Fortify always answers `two_factor: false`.
 
-test('a JSON login answers with two_factor false and logs the user in', function () {
+test('a JSON login logs the user in', function () {
     $user = User::factory()->create();
 
     $this->postJson(route('login.store'), [
