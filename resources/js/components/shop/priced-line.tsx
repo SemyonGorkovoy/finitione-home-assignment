@@ -1,5 +1,5 @@
-import { ImageOff } from 'lucide-react';
 import { DiscountBadge, LinePrice } from '@/components/shop/price';
+import { ProductImage } from '@/components/shop/product-image';
 import { formatMoney } from '@/lib/money';
 import type { PricedLine } from '@/types';
 
@@ -12,17 +12,7 @@ export function PricedLineRow({ line }: { line: PricedLine }) {
 
     return (
         <li className="flex items-center gap-4 px-4 py-3">
-            {product.image_url === null ? (
-                <div className="flex size-12 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                    <ImageOff className="size-5" aria-hidden />
-                </div>
-            ) : (
-                <img
-                    src={product.image_url}
-                    alt=""
-                    className="size-12 shrink-0 rounded-md bg-muted object-cover"
-                />
-            )}
+            <ProductImage product={product} size="sm" />
             <div className="flex-1 space-y-1">
                 <p className="leading-snug font-medium">{product.name}</p>
                 <p className="text-sm text-muted-foreground tabular-nums">

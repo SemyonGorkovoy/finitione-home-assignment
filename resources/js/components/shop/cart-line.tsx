@@ -1,5 +1,6 @@
-import { AlertCircleIcon, ImageOff, X } from 'lucide-react';
+import { AlertCircleIcon, X } from 'lucide-react';
 import { DiscountBadge, LinePrice } from '@/components/shop/price';
+import { ProductImage } from '@/components/shop/product-image';
 import { QuantityStepper } from '@/components/shop/quantity-stepper';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -29,17 +30,7 @@ export function CartLine({
 
     return (
         <li className="flex gap-4 p-4">
-            {product.image_url === null ? (
-                <div className="flex size-20 shrink-0 items-center justify-center rounded-md bg-muted text-muted-foreground">
-                    <ImageOff className="size-6" aria-hidden />
-                </div>
-            ) : (
-                <img
-                    src={product.image_url}
-                    alt=""
-                    className="size-20 shrink-0 rounded-md bg-muted object-cover"
-                />
-            )}
+            <ProductImage product={product} size="md" />
 
             <div className="flex flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-2">
                 <div className="min-w-40 flex-1 space-y-1">
