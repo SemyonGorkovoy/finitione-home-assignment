@@ -30,7 +30,9 @@ export function NavMain({ items }: { items: NavItem[] }) {
                             </Link>
                         </SidebarMenuButton>
                         {item.badge ? (
-                            <SidebarMenuBadge>{item.badge}</SidebarMenuBadge>
+                            <SidebarMenuBadge className="rounded-full bg-blue-600 px-1.5 text-white peer-hover/menu-button:text-white peer-data-[active=true]/menu-button:text-white">
+                                {item.badge}
+                            </SidebarMenuBadge>
                         ) : null}
                     </SidebarMenuItem>
                 ))}
