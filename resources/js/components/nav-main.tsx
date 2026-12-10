@@ -7,6 +7,8 @@ import {
     SidebarMenuItem,
 } from '@/components/ui/sidebar';
 import { useCurrentUrl } from '@/hooks/use-current-url';
+import { COUNT_BADGE } from '@/lib/count-badge';
+import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types';
 
 export function NavMain({ items }: { items: NavItem[] }) {
@@ -28,7 +30,12 @@ export function NavMain({ items }: { items: NavItem[] }) {
                             </Link>
                         </SidebarMenuButton>
                         {item.badge ? (
-                            <SidebarMenuBadge className="rounded-full bg-blue-600 px-1.5 text-white peer-hover/menu-button:text-white peer-data-[active=true]/menu-button:text-white">
+                            <SidebarMenuBadge
+                                className={cn(
+                                    COUNT_BADGE,
+                                    'peer-hover/menu-button:text-white peer-data-[active=true]/menu-button:text-white',
+                                )}
+                            >
                                 {item.badge}
                             </SidebarMenuBadge>
                         ) : null}
