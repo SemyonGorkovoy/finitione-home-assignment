@@ -2,6 +2,9 @@
 
 namespace App\Providers;
 
+use App\Services\Discounts\Rules\CategoryDiscountRule;
+use App\Services\Discounts\Rules\LoyaltyCustomerDiscountRule;
+use App\Services\Discounts\Rules\QuantityDiscountRule;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +18,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // The discount rules DiscountEngine applies. A new kind of discount
+        // is a class implementing DiscountRuleInterface, added here.
+        $this->app->tag([
+            CategoryDiscountRule::class,
+            QuantityDiscountRule::class,
+            LoyaltyCustomerDiscountRule::class,
+        ], 'discount-rules');
     }
 
     /**
