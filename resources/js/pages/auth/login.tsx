@@ -11,12 +11,7 @@ import { register } from '@/routes';
 import { store } from '@/routes/login';
 import { request } from '@/routes/password';
 import PasskeyVerify from '@/components/passkey-verify';
-
-/**
- * The seeded demo account (DatabaseSeeder), pre-filled so reviewers can log
- * straight in. This is a sample project; auth is not what it demonstrates.
- */
-const DEMO_LOGIN = { email: 'test@example.com', password: 'password' };
+import { DEMO_LOGIN } from '@/lib/demo-login';
 
 type Props = {
     status?: string;

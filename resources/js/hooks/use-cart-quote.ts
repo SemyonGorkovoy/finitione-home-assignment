@@ -1,4 +1,4 @@
-import { useHttp } from '@inertiajs/react';
+import { useHttp, usePage } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 import api from '@/routes/api';
 import type { ApiResource, CartItem, CartQuote } from '@/types';
@@ -38,13 +38,19 @@ export function useCartQuote(items: CartItem[]): CartQuoteState {
     const [error, setError] = useState<CartQuoteState['error']>(null);
     const [attempt, setAttempt] = useState(0);
 
-    // A string, so the effect runs only when the lines to price change.
-    const key = JSON.stringify(
-        items.filter((item) => !(item.product_id in unavailable)),
-    );
+    // Discounts depend on who is buying (loyalty needs a login), so logging in
+    // or out prices the cart again.
+    const customerId = usePage().props.auth.user?.id ?? null;
+
+    // A string, so the effect runs only when the lines to price or the
+    // customer change.
+    const key = JSON.stringify({
+        customerId,
+        items: items.filter((item) => !(item.product_id in unavailable)),
+    });
 
     useEffect(() => {
-        const sent = JSON.parse(key) as CartItem[];
+        const sent = (JSON.parse(key) as { items: CartItem[] }).items;
 
         setError(null);
 

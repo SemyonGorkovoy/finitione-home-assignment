@@ -11,7 +11,8 @@ export type User = {
 };
 
 export type Auth = {
-    user: User;
+    /** Null for a guest: the shop, cart and review pages are public. */
+    user: User | null;
 };
 
 export type Passkey = {

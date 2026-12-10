@@ -1,5 +1,5 @@
-import { Head, Link, router, useHttp } from '@inertiajs/react';
-import { ShoppingCart, Store } from 'lucide-react';
+import { Head, Link, router, useHttp, usePage } from '@inertiajs/react';
+import { LogIn, ShoppingCart, Store } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import Heading from '@/components/heading';
@@ -16,6 +16,7 @@ import { cart, checkout, shop } from '@/routes';
 import api from '@/routes/api';
 import orders from '@/routes/orders';
 import { useCart } from '@/stores/cart';
+import { openLoginDialog } from '@/stores/login-dialog';
 import type { ApiResource, CartItem, CartQuote, Order } from '@/types';
 
 export default function Checkout() {
@@ -59,6 +60,8 @@ function Review({
     onPlaced: () => void;
 }) {
     const { quote, stale, unavailable, error, retry } = useCartQuote(items);
+    // Guests see the review; ordering needs a login (from the dialog).
+    const isGuest = usePage().props.auth.user === null;
     const clear = useCart((state) => state.clear);
     const { post, processing, transform } = useHttp<
         { items: CartItem[] },
@@ -171,10 +174,20 @@ function Review({
                     </p>
                 )}
 
-                <Button onClick={placeOrder} disabled={!ready || processing}>
-                    {processing && <Spinner />}
-                    {processing ? 'Placing order…' : 'Place order'}
-                </Button>
+                {isGuest ? (
+                    <Button onClick={openLoginDialog}>
+                        <LogIn aria-hidden />
+                        Log in to place order
+                    </Button>
+                ) : (
+                    <Button
+                        onClick={placeOrder}
+                        disabled={!ready || processing}
+                    >
+                        {processing && <Spinner />}
+                        {processing ? 'Placing order…' : 'Place order'}
+                    </Button>
+                )}
                 <Button variant="ghost" asChild>
                     <Link href={cart()}>Back to cart</Link>
                 </Button>
