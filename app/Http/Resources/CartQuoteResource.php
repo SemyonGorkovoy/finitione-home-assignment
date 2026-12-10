@@ -5,6 +5,7 @@ namespace App\Http\Resources;
 use App\Data\CartQuote;
 use App\Data\VendorQuote;
 use App\Http\Resources\Concerns\PresentsDiscountTotal;
+use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -46,9 +47,9 @@ class CartQuoteResource extends JsonResource
     private function totals(CartQuote $quote): array
     {
         return [
-            'subtotal' => (string) $quote->subtotal()->toScale(2),
+            'subtotal' => Money::format($quote->subtotal()),
             'discount_total' => $this->discountTotal($quote->discountTotal()),
-            'total' => (string) $quote->total()->toScale(2),
+            'total' => Money::format($quote->total()),
         ];
     }
 }

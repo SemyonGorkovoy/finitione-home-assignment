@@ -7,6 +7,7 @@ use App\Data\CartLine;
 use App\Jobs\NotifyVendorJob;
 use App\Models\Order;
 use App\Models\User;
+use App\Support\Money;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -36,8 +37,8 @@ class PlaceOrder
             $quote = $this->quoteCart->handle($user, $items);
 
             $order = $user->orders()->create([
-                'total' => (string) $quote->total()->toScale(2),
-                'discount_total' => (string) $quote->discountTotal()->toScale(2),
+                'total' => Money::format($quote->total()),
+                'discount_total' => Money::format($quote->discountTotal()),
             ]);
 
             foreach ($quote->byVendor() as $share) {
@@ -45,18 +46,18 @@ class PlaceOrder
 
                 $subOrder = $order->subOrders()->create([
                     'vendor_id' => $share->vendor->id,
-                    'total' => (string) $vendorQuote->total()->toScale(2),
-                    'discount_total' => (string) $vendorQuote->discountTotal()->toScale(2),
+                    'total' => Money::format($vendorQuote->total()),
+                    'discount_total' => Money::format($vendorQuote->discountTotal()),
                 ]);
 
                 $subOrder->items()->createMany(array_map(fn (CartLine $line) => [
                     'product_id' => $line->product->id,
                     'quantity' => $line->quantity,
-                    'unit_price' => (string) $line->unitPrice()->toScale(2),
-                    'line_total' => (string) $line->lineTotal()->toScale(2),
+                    'unit_price' => Money::format($line->unitPrice()),
+                    'line_total' => Money::format($line->lineTotal()),
                     'discount_rule_id' => $line->discount?->deal->id,
                     'discount_name' => $line->discount?->deal->name,
-                    'discount_amount' => (string) $line->discountAmount()->toScale(2),
+                    'discount_amount' => Money::format($line->discountAmount()),
                 ], $vendorQuote->lines));
 
                 NotifyVendorJob::dispatch($subOrder);
