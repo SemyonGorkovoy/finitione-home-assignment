@@ -54,8 +54,8 @@ test('the catalog seeder creates products sold by several vendors', function () 
 
     expect(Vendor::count())->toBe(4)
         ->and(ProductCategory::count())->toBe(4)
-        ->and(Product::count())->toBe(12)
-        ->and(Product::has('offers', '>=', 2)->count())->toBe(9)
+        ->and(Product::count())->toBe(18)
+        ->and(Product::has('offers', '>=', 2)->count())->toBe(14)
         ->and(Product::doesntHave('offers')->count())->toBe(0);
 });
 
@@ -64,6 +64,6 @@ test('running the catalog seeder twice does not duplicate rows', function () {
     $this->seed(CatalogSeeder::class);
 
     expect(Vendor::count())->toBe(4)
-        ->and(Product::count())->toBe(12)
-        ->and(Offer::count())->toBe(24);
+        ->and(Product::count())->toBe(18)
+        ->and(Offer::count())->toBe(36);
 });
