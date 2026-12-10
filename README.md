@@ -33,7 +33,7 @@ Guests can browse and fill the cart. To order, log in as **test@example.com / pa
 
 ## Things to try
 
-1. **Shop:** cheapest offer per product. "Designing Data-Intensive Applications" shows the tie-break (same price, lowest vendor id wins).
+1. **Shop:** cheapest offer per product. More products load as you scroll, 6 at a time, and the category badges on top filter the list (try two at once, then Back). "Designing Data-Intensive Applications" shows the tie-break (same price, lowest vendor id wins).
 2. **Discounts:** a Home & Kitchen product gets 10% off; any line of 5+ gets 15% off. The best one wins, no stacking.
 3. **Review order:** lines grouped by vendor, as the sub-orders will be. Guests log in from a dialog without leaving the page.
 4. **Order page:** each sub-order flips from "Notification queued" to "Vendor notified" once its `NotifyVendorJob` has run. Locally the job logs to `storage/logs/laravel.log`; on the live demo logs go to Laravel Cloud's log viewer, so the status on the order page is the visible proof.
@@ -158,7 +158,7 @@ php artisan up
 | `NotifyVendorJob` per sub-order      | [NotifyVendorJob](app/Jobs/NotifyVendorJob.php)                                                                                         |
 | `DiscountRuleInterface` and rules    | [app/Services/Discounts](app/Services/Discounts) (category, quantity, loyalty)                                                          |
 | Frontend                             | [resources/js/pages](resources/js/pages): `shop`, `cart`, `checkout`, `orders/show`                                                     |
-| Tests                                | [tests/Feature](tests/Feature), 133 Pest tests                                                                                          |
+| Tests                                | [tests/Feature](tests/Feature), 155 Pest tests                                                                                          |
 
 ## Design notes
 
@@ -167,8 +167,9 @@ php artisan up
 - **Cart:** product ids and quantities in localStorage. The server prices it on request with the same code as checkout, so the review and the order can't disagree.
 - **Checkout:** one transaction. Items snapshot price and discount. Jobs use `ShouldQueueAfterCommit`, so a rolled-back order notifies no one.
 - **Discounts:** a rule type is a class, a deal is a row in `discount_rules` (JSON settings), so a new deal needs no code. Each line takes its single best discount, applied after the vendor is picked. Each rule type has a [Pennant](https://laravel.com/docs/pennant) flag (see [Switching discounts on and off](#switching-discounts-on-and-off)).
-- **Performance:** a quote is 7 queries whatever the cart size (tested with 2 vs 40 lines).
-- **Auth:** session cookie, no tokens. Products and quotes are public (rate-limited); checkout and orders need a login.
+- **Product list:** paginated, 6 per page, ordered by name then id so pages never overlap, optionally filtered by category (`?categories[]=N`). Only the products on the requested page are priced. [ProductListings](app/Queries/ProductListings.php) builds a page for both the JSON API (`GET /api/products`) and the shop page, which gets it as an Inertia [infinite-scroll prop](https://inertiajs.com/infinite-scroll): the server renders the first page, and `<InfiniteScroll>` appends the next one as you reach the end. The category badges load from `GET /api/categories`; each filter change is an Inertia visit, so the filter lives in the URL and Back undoes it.
+- **Performance:** a quote is 7 queries whatever the cart size (tested with 2 vs 40 lines). The product list reads its page straight off an index: `products (name, id)` for all products and `(product_category_id, name, id)` for one category, so neither sorts the table. With several categories only the matching products are sorted. "Has an offer" and the cheapest offer come from the `offers (product_id, price, vendor_id)` index.
+- **Auth:** session cookie, no tokens. Products, categories and quotes are public (rate-limited); checkout and orders need a login.
 - **One shared account:** the demo is public, so nobody can create, change or delete an account. Registration, password reset, two-factor and passkeys are off in Fortify, and Settings has no profile, password or delete routes, only a read-only profile and Appearance. [AccountLockdownTest](tests/Feature/Settings/AccountLockdownTest.php) fails if any of it comes back.
 
 ## Checks

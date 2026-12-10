@@ -10,6 +10,32 @@ export type ApiResource<T> = {
     data: T;
 };
 
+/** The `meta` Laravel adds to a paginated resource collection. */
+export type PageMeta = {
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    total: number;
+    /** Position of the page's first and last item, or null on an empty page. */
+    from: number | null;
+    to: number | null;
+};
+
+/**
+ * One page of a list: what `GET /api/products?page=N` sends, and the shop
+ * page's `products` prop.
+ */
+export type Paginated<T> = ApiResource<T[]> & {
+    meta: PageMeta;
+};
+
+/** GET /api/categories: a category with products on sale, and how many. */
+export type CategorySummary = {
+    id: number;
+    name: string;
+    products_count: number;
+};
+
 export type VendorSummary = {
     id: number;
     name: string;

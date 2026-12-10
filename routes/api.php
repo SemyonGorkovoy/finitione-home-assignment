@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CartQuoteController;
+use App\Http\Controllers\Api\CategoryController;
 use App\Http\Controllers\Api\CheckoutController;
 use App\Http\Controllers\Api\OrderController;
 use App\Http\Controllers\Api\ProductController;
@@ -16,6 +17,7 @@ Route::name('api.')->group(function () {
     // the cart re-quotes after every change.
     Route::middleware('throttle:120,1')->group(function () {
         Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+        Route::get('/categories', [CategoryController::class, 'index'])->name('categories.index');
         Route::post('/cart/quote', CartQuoteController::class)->name('cart.quote');
     });
 
