@@ -18,6 +18,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $image_url A site path (/storage/products/...) or a full URL.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property-read int $offers_count Only when loaded with withCount('offers').
  */
 #[Fillable(['product_category_id', 'name', 'description', 'image_url'])]
 class Product extends Model
