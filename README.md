@@ -29,14 +29,14 @@ Run it:
 composer run dev                 # php artisan serve + queue:listen + npm run dev
 ```
 
-Guests can browse and fill the cart. To order, log in as **test@example.com / password** (pre-filled). Without the queue worker, vendor notifications stay "queued".
+Guests can browse and fill the cart. To order, log in as **test@example.com / password** (pre-filled). It's the only account: sign-up, password reset and profile changes are switched off (see [Design notes](#design-notes)). Without the queue worker, vendor notifications stay "queued".
 
 ## Things to try
 
 1. **Shop:** cheapest offer per product. "Designing Data-Intensive Applications" shows the tie-break (same price, lowest vendor id wins).
 2. **Discounts:** a Home & Kitchen product gets 10% off; any line of 5+ gets 15% off. The best one wins, no stacking.
 3. **Review order:** lines grouped by vendor, as the sub-orders will be. Guests log in from a dialog without leaving the page.
-4. **Order page:** each sub-order flips from "Notification queued" to "Vendor notified" (logged in `storage/logs/laravel.log`).
+4. **Order page:** each sub-order flips from "Notification queued" to "Vendor notified" once its `NotifyVendorJob` has run. Locally the job logs to `storage/logs/laravel.log`; on the live demo logs go to Laravel Cloud's log viewer, so the status on the order page is the visible proof.
 5. **Loyalty:** from your fourth order, 5% off lines with no better deal. Logged-in customers only.
 
 ## CI/CD
@@ -110,7 +110,7 @@ composer install --no-dev --optimize-autoloader
 cp .env.example .env && php artisan key:generate   # then edit .env, see below
 npm ci && npm run build:ssr      # needs PHP and .env: the build generates typed routes
 php artisan migrate --force
-php artisan db:seed --force      # optional demo data; change the demo password on a public server
+php artisan db:seed --force      # optional demo data, including the one shared account
 php artisan optimize
 sudo chown -R www-data:www-data storage bootstrap/cache database
 ```
@@ -158,7 +158,7 @@ php artisan up
 | `NotifyVendorJob` per sub-order      | [NotifyVendorJob](app/Jobs/NotifyVendorJob.php)                                                                                         |
 | `DiscountRuleInterface` and rules    | [app/Services/Discounts](app/Services/Discounts) (category, quantity, loyalty)                                                          |
 | Frontend                             | [resources/js/pages](resources/js/pages): `shop`, `cart`, `checkout`, `orders/show`                                                     |
-| Tests                                | [tests/Feature](tests/Feature), 142 Pest tests                                                                                          |
+| Tests                                | [tests/Feature](tests/Feature), 133 Pest tests                                                                                          |
 
 ## Design notes
 
@@ -169,6 +169,7 @@ php artisan up
 - **Discounts:** a rule type is a class, a deal is a row in `discount_rules` (JSON settings), so a new deal needs no code. Each line takes its single best discount, applied after the vendor is picked. Each rule type has a [Pennant](https://laravel.com/docs/pennant) flag (see [Switching discounts on and off](#switching-discounts-on-and-off)).
 - **Performance:** a quote is 7 queries whatever the cart size (tested with 2 vs 40 lines).
 - **Auth:** session cookie, no tokens. Products and quotes are public (rate-limited); checkout and orders need a login.
+- **One shared account:** the demo is public, so nobody can create, change or delete an account. Registration, password reset, two-factor and passkeys are off in Fortify, and Settings has no profile, password or delete routes, only a read-only profile and Appearance. [AccountLockdownTest](tests/Feature/Settings/AccountLockdownTest.php) fails if any of it comes back.
 
 ## Checks
 
