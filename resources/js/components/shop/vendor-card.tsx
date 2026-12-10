@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { TotalsRows } from '@/components/shop/price';
 import { PricedLineRow } from '@/components/shop/priced-line';
 import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 import type { PricedLine, Totals, VendorSummary } from '@/types';
 
 /**
@@ -53,6 +54,17 @@ export function VendorCard({
                 label="Vendor total"
                 className="border-t px-4 py-3"
             />
+        </Card>
+    );
+}
+
+/** Placeholder for the vendor cards while the quote or order loads. */
+export function VendorCardSkeleton() {
+    return (
+        <Card className="gap-3 p-4" aria-busy>
+            <Skeleton className="h-5 w-40" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
         </Card>
     );
 }

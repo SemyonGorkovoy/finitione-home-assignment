@@ -4,11 +4,10 @@ import { useEffect, useState } from 'react';
 import Heading from '@/components/heading';
 import { LoadError } from '@/components/shop/load-error';
 import { TotalsRows } from '@/components/shop/price';
-import { VendorCard } from '@/components/shop/vendor-card';
+import { VendorCard, VendorCardSkeleton } from '@/components/shop/vendor-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useApiGet } from '@/hooks/use-api-get';
 import { formatDateTime } from '@/lib/date';
@@ -55,7 +54,7 @@ export default function ShowOrder({ orderId }: Props) {
                         onRetry={retry}
                     />
                 ) : order === null ? (
-                    <OrderSkeleton />
+                    <VendorCardSkeleton />
                 ) : (
                     <OrderDetails
                         order={order}
@@ -150,16 +149,6 @@ function NotificationStatus({
             {waiting ? <Spinner /> : <BellRing aria-hidden />}
             Notification queued
         </Badge>
-    );
-}
-
-function OrderSkeleton() {
-    return (
-        <Card className="gap-3 p-4" aria-busy>
-            <Skeleton className="h-5 w-48" />
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-        </Card>
     );
 }
 

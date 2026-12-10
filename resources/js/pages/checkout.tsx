@@ -1,18 +1,18 @@
 import { Head, Link, router, useHttp, usePage } from '@inertiajs/react';
-import { LogIn, ShoppingCart } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import Heading from '@/components/heading';
+import { EmptyCart } from '@/components/shop/empty-cart';
 import { LoadError } from '@/components/shop/load-error';
 import { TotalsRows } from '@/components/shop/price';
-import { VendorCard } from '@/components/shop/vendor-card';
+import { VendorCard, VendorCardSkeleton } from '@/components/shop/vendor-card';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useCartQuote } from '@/hooks/use-cart-quote';
 import { cn } from '@/lib/utils';
-import { cart, checkout, shop } from '@/routes';
+import { cart, checkout } from '@/routes';
 import api from '@/routes/api';
 import orders from '@/routes/orders';
 import { useCart } from '@/stores/cart';
@@ -41,9 +41,9 @@ export default function Checkout() {
                         Order placed. Opening it…
                     </div>
                 ) : !hydrated ? (
-                    <VendorGroupSkeleton />
+                    <VendorCardSkeleton />
                 ) : items.length === 0 ? (
-                    <EmptyCart />
+                    <EmptyCart message="Your cart is empty, so there's nothing to order." />
                 ) : (
                     <Review items={items} onPlaced={() => setPlaced(true)} />
                 )}
@@ -135,7 +135,7 @@ function Review({
     }
 
     if (quote === null || firstUnavailable !== undefined) {
-        return <VendorGroupSkeleton />;
+        return <VendorCardSkeleton />;
     }
 
     return (
@@ -206,28 +206,6 @@ function VendorGroups({ quote }: { quote: CartQuote }) {
             totals={totals}
         />
     ));
-}
-
-function VendorGroupSkeleton() {
-    return (
-        <Card className="gap-3 p-4" aria-busy>
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-        </Card>
-    );
-}
-
-function EmptyCart() {
-    return (
-        <div className="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
-            <ShoppingCart className="size-10" aria-hidden />
-            <p>Your cart is empty, so there's nothing to order.</p>
-            <Button asChild>
-                <Link href={shop()}>Browse the shop</Link>
-            </Button>
-        </div>
-    );
 }
 
 Checkout.layout = {
