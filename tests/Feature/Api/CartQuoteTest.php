@@ -63,8 +63,36 @@ test('each line is priced at its cheapest vendor and the total adds up', functio
                     'line_total' => '89.85',
                 ],
             ],
+            'vendors' => [
+                ['vendor' => ['id' => $urbanByte->id, 'name' => 'UrbanByte Electronics'], 'subtotal' => '43.00'],
+                ['vendor' => ['id' => $homeNest->id, 'name' => 'HomeNest Supplies'], 'subtotal' => '89.85'],
+            ],
             'total' => '132.85',
         ]]);
+});
+
+test('vendors are listed once each, in cart order, with their subtotals', function () {
+    $this->actingAs(User::factory()->create());
+
+    $homeNest = Vendor::factory()->create(['name' => 'HomeNest Supplies']);
+    $urbanByte = Vendor::factory()->create(['name' => 'UrbanByte Electronics']);
+    $mug = Offer::factory()->for($urbanByte)->create(['price' => '8.00'])->product;
+    $lamp = Offer::factory()->for($homeNest)->create(['price' => '40.00'])->product;
+    $cable = Offer::factory()->for($urbanByte)->create(['price' => '4.99'])->product;
+
+    $this->postJson(route('api.cart.quote'), [
+        'items' => [
+            ['product_id' => $mug->id, 'quantity' => 2],
+            ['product_id' => $lamp->id, 'quantity' => 1],
+            ['product_id' => $cable->id, 'quantity' => 3],
+        ],
+    ])
+        ->assertOk()
+        ->assertJsonPath('data.vendors', [
+            ['vendor' => ['id' => $urbanByte->id, 'name' => 'UrbanByte Electronics'], 'subtotal' => '30.97'],
+            ['vendor' => ['id' => $homeNest->id, 'name' => 'HomeNest Supplies'], 'subtotal' => '40.00'],
+        ])
+        ->assertJsonPath('data.total', '70.97');
 });
 
 test('lines keep the order of the cart', function () {

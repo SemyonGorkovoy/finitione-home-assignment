@@ -49,9 +49,17 @@ export type CartQuoteLine = {
     line_total: Money;
 };
 
+/** A winning vendor's share of the cart: the sub-order checkout would create. */
+export type CartQuoteVendor = {
+    vendor: VendorSummary;
+    subtotal: Money;
+};
+
 /** POST /api/cart/quote */
 export type CartQuote = {
     lines: CartQuoteLine[];
+    /** Each vendor once, in the order they first appear in `lines`. */
+    vendors: CartQuoteVendor[];
     total: Money;
 };
 
