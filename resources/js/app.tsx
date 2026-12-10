@@ -7,7 +7,7 @@ import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 import { CartSync } from '@/stores/cart';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = import.meta.env.VITE_APP_NAME || 'Multi-Vendor Shop';
 
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
