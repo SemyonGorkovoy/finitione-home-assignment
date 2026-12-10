@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Data\CartLine;
+use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -35,13 +36,13 @@ class CartLineResource extends JsonResource
                 'name' => $vendor->name,
             ],
             'quantity' => $line->quantity,
-            'unit_price' => (string) $line->unitPrice()->toScale(2),
-            'subtotal' => (string) $line->subtotal()->toScale(2),
+            'unit_price' => Money::format($line->unitPrice()),
+            'subtotal' => Money::format($line->subtotal()),
             'discount' => $line->discount === null ? null : [
                 'name' => $line->discount->deal->name,
-                'amount' => (string) $line->discount->amount->toScale(2),
+                'amount' => Money::format($line->discount->amount),
             ],
-            'line_total' => (string) $line->lineTotal()->toScale(2),
+            'line_total' => Money::format($line->lineTotal()),
         ];
     }
 }

@@ -81,6 +81,23 @@ test('any number of products costs two queries: offers and their vendors', funct
     expect(DB::getQueryLog())->toHaveCount(2);
 });
 
+test('only the cheapest offer per product is loaded, not every offer', function () {
+    [$a, $b, $c] = Vendor::factory()->count(3)->create();
+    $product = Product::factory()->create();
+
+    offer($product, $a, '24.99');
+    offer($product, $b, '21.50');
+    offer($product, $c, '23.00');
+
+    DB::enableQueryLog();
+    app(LowestPriceResolver::class)->cheapestOffers([$product->id]);
+
+    // The vendors query asks only for the vendors of the offers that came
+    // back: one, the winner's, not all three. (Eager loading writes integer
+    // keys into the SQL instead of binding them.)
+    expect(DB::getQueryLog()[1]['query'])->toEndWith("in ({$b->id})");
+});
+
 test('no product ids means no query and an empty result', function () {
     DB::enableQueryLog();
 

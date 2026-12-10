@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\OrderItem;
+use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -31,7 +32,7 @@ class OrderItemResource extends JsonResource
             ],
             'quantity' => $this->resource->quantity,
             'unit_price' => $this->resource->unit_price,
-            'subtotal' => (string) $this->resource->subtotal()->toScale(2),
+            'subtotal' => Money::format($this->resource->subtotal()),
             'discount' => $this->resource->discount_name === null ? null : [
                 'name' => $this->resource->discount_name,
                 'amount' => $this->resource->discount_amount,

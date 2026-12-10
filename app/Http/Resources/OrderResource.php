@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use App\Http\Resources\Concerns\PresentsDiscountTotal;
 use App\Models\Order;
+use App\Support\Money;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -26,7 +27,7 @@ class OrderResource extends JsonResource
     {
         return [
             'id' => $this->resource->id,
-            'subtotal' => (string) $this->resource->subtotal()->toScale(2),
+            'subtotal' => Money::format($this->resource->subtotal()),
             'discount_total' => $this->discountTotal($this->resource->discount_total),
             'total' => $this->resource->total,
             'created_at' => $this->resource->created_at?->toIso8601String(),

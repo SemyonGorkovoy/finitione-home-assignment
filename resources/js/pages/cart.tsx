@@ -1,11 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
-import { ShoppingCart } from 'lucide-react';
 import Heading from '@/components/heading';
 import {
     CartLine,
     CartLineSkeleton,
     UnavailableCartLine,
 } from '@/components/shop/cart-line';
+import { EmptyCart } from '@/components/shop/empty-cart';
 import { LoadError } from '@/components/shop/load-error';
 import { TotalsRows } from '@/components/shop/price';
 import { Button } from '@/components/ui/button';
@@ -138,18 +138,6 @@ function CartContents({ items }: { items: CartItem[] }) {
                     <Link href={shop()}>Continue shopping</Link>
                 </Button>
             </Card>
-        </div>
-    );
-}
-
-function EmptyCart() {
-    return (
-        <div className="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
-            <ShoppingCart className="size-10" aria-hidden />
-            <p>Your cart is empty.</p>
-            <Button asChild>
-                <Link href={shop()}>Browse the shop</Link>
-            </Button>
         </div>
     );
 }

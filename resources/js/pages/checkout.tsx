@@ -1,18 +1,18 @@
 import { Head, Link, router, useHttp, usePage } from '@inertiajs/react';
-import { LogIn, ShoppingCart, Store } from 'lucide-react';
+import { LogIn } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import Heading from '@/components/heading';
+import { EmptyCart } from '@/components/shop/empty-cart';
 import { LoadError } from '@/components/shop/load-error';
 import { TotalsRows } from '@/components/shop/price';
-import { PricedLineRow } from '@/components/shop/priced-line';
+import { VendorCard, VendorCardSkeleton } from '@/components/shop/vendor-card';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { useCartQuote } from '@/hooks/use-cart-quote';
 import { cn } from '@/lib/utils';
-import { cart, checkout, shop } from '@/routes';
+import { cart, checkout } from '@/routes';
 import api from '@/routes/api';
 import orders from '@/routes/orders';
 import { useCart } from '@/stores/cart';
@@ -41,9 +41,9 @@ export default function Checkout() {
                         Order placed. Opening it…
                     </div>
                 ) : !hydrated ? (
-                    <VendorGroupSkeleton />
+                    <VendorCardSkeleton />
                 ) : items.length === 0 ? (
-                    <EmptyCart />
+                    <EmptyCart message="Your cart is empty, so there's nothing to order." />
                 ) : (
                     <Review items={items} onPlaced={() => setPlaced(true)} />
                 )}
@@ -135,7 +135,7 @@ function Review({
     }
 
     if (quote === null || firstUnavailable !== undefined) {
-        return <VendorGroupSkeleton />;
+        return <VendorCardSkeleton />;
     }
 
     return (
@@ -199,47 +199,13 @@ function Review({
 /** One card per vendor: the sub-orders checkout will create. */
 function VendorGroups({ quote }: { quote: CartQuote }) {
     return quote.vendors.map(({ vendor, ...totals }) => (
-        <Card key={vendor.id} className="gap-0 py-0">
-            <div className="flex items-center gap-2 border-b px-4 py-3">
-                <Store className="size-4 text-muted-foreground" aria-hidden />
-                <h3 className="font-medium">{vendor.name}</h3>
-            </div>
-            <ul className="divide-y">
-                {quote.lines
-                    .filter((line) => line.vendor.id === vendor.id)
-                    .map((line) => (
-                        <PricedLineRow key={line.product.id} line={line} />
-                    ))}
-            </ul>
-            <TotalsRows
-                totals={totals}
-                label="Vendor total"
-                className="border-t px-4 py-3"
-            />
-        </Card>
+        <VendorCard
+            key={vendor.id}
+            vendor={vendor}
+            lines={quote.lines.filter((line) => line.vendor.id === vendor.id)}
+            totals={totals}
+        />
     ));
-}
-
-function VendorGroupSkeleton() {
-    return (
-        <Card className="gap-3 p-4" aria-busy>
-            <Skeleton className="h-5 w-40" />
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-        </Card>
-    );
-}
-
-function EmptyCart() {
-    return (
-        <div className="flex flex-col items-center gap-3 py-16 text-center text-muted-foreground">
-            <ShoppingCart className="size-10" aria-hidden />
-            <p>Your cart is empty, so there's nothing to order.</p>
-            <Button asChild>
-                <Link href={shop()}>Browse the shop</Link>
-            </Button>
-        </div>
-    );
 }
 
 Checkout.layout = {

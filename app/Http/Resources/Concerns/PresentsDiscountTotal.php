@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources\Concerns;
 
+use App\Support\Money;
 use Brick\Math\BigDecimal;
 
 /**
@@ -14,6 +15,6 @@ trait PresentsDiscountTotal
     {
         $amount = BigDecimal::of($amount);
 
-        return $amount->isZero() ? null : (string) $amount->toScale(2);
+        return $amount->isZero() ? null : Money::format($amount);
     }
 }

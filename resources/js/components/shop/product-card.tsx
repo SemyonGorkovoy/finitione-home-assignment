@@ -1,6 +1,7 @@
 import { router } from '@inertiajs/react';
-import { ImageOff, ShoppingCart } from 'lucide-react';
+import { ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
+import { ProductImage } from '@/components/shop/product-image';
 import { QuantityStepper } from '@/components/shop/quantity-stepper';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -35,7 +36,7 @@ export function ProductCard({ product }: { product: ProductListing }) {
 
     return (
         <Card className="gap-0 overflow-hidden py-0">
-            <ProductImage product={product} />
+            <ProductImage product={product} size="card" labelled />
 
             <div className="flex flex-1 flex-col gap-3 p-4">
                 <div className="space-y-1">
@@ -81,26 +82,6 @@ export function ProductCard({ product }: { product: ProductListing }) {
                 )}
             </div>
         </Card>
-    );
-}
-
-function ProductImage({ product }: { product: ProductListing }) {
-    if (product.image_url === null) {
-        return (
-            <div className="flex aspect-[4/3] items-center justify-center bg-muted text-muted-foreground">
-                <ImageOff className="size-8" aria-hidden />
-                <span className="sr-only">No image</span>
-            </div>
-        );
-    }
-
-    return (
-        <img
-            src={product.image_url}
-            alt={product.name}
-            loading="lazy"
-            className="aspect-[4/3] w-full bg-muted object-cover"
-        />
     );
 }
 
