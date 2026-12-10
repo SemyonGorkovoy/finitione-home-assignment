@@ -97,7 +97,7 @@ function CartContents({ items }: { items: CartItem[] }) {
                 </Card>
             </div>
 
-            <Card className="gap-4 p-4 lg:w-72">
+            <Card className="gap-4 p-4 lg:sticky lg:top-20 lg:w-72">
                 {hasAvailable && quote ? (
                     <div aria-live="polite">
                         <TotalsRows
