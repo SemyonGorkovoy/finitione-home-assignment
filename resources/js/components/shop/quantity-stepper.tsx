@@ -1,10 +1,17 @@
 import { Minus, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 /**
- * − quantity + buttons. Going below 1 calls onChange(0), which removes the
- * line; at 1 the − button shows a bin to say so.
+ * − quantity + buttons around a field for typing an exact quantity. Going
+ * below 1 calls onChange(0), which removes the line; at 1 the − button shows
+ * a bin to say so.
+ *
+ * A typed quantity applies on Enter or on leaving the field, so that typing
+ * "15" never passes through 1. More than `max` becomes `max`, 0 removes the
+ * line, and Escape or an empty field keeps the old quantity.
  */
 export function QuantityStepper({
     value,
@@ -20,7 +27,17 @@ export function QuantityStepper({
     label: string;
     className?: string;
 }) {
+    // What is being typed, or null when the field just shows the quantity.
+    const [draft, setDraft] = useState<string | null>(null);
     const removes = value <= 1;
+
+    const applyDraft = () => {
+        setDraft(null);
+
+        if (draft !== null && draft !== '') {
+            onChange(Math.min(Number(draft), max));
+        }
+    };
 
     return (
         <div
@@ -36,12 +53,24 @@ export function QuantityStepper({
             >
                 {removes ? <Trash2 /> : <Minus />}
             </Button>
-            <span
-                className="min-w-10 text-center font-medium tabular-nums"
-                aria-live="polite"
-            >
-                {value}
-            </span>
+            <Input
+                inputMode="numeric"
+                value={draft ?? value}
+                onChange={(event) =>
+                    setDraft(event.target.value.replace(/\D/g, ''))
+                }
+                onFocus={(event) => event.target.select()}
+                onBlur={applyDraft}
+                onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                        applyDraft();
+                    } else if (event.key === 'Escape') {
+                        setDraft(null);
+                    }
+                }}
+                aria-label={`Quantity of ${label}`}
+                className="w-14 rounded-none border-0 border-b px-1 text-center font-medium tabular-nums shadow-none focus-visible:ring-0"
+            />
             <Button
                 variant="outline"
                 size="icon"
