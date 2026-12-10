@@ -40,9 +40,11 @@ class PlaceOrder
                 'discount_total' => (string) $quote->discountTotal()->toScale(2),
             ]);
 
-            foreach ($quote->byVendor() as $vendorId => $vendorQuote) {
+            foreach ($quote->byVendor() as $share) {
+                $vendorQuote = $share->quote;
+
                 $subOrder = $order->subOrders()->create([
-                    'vendor_id' => $vendorId,
+                    'vendor_id' => $share->vendor->id,
                     'total' => (string) $vendorQuote->total()->toScale(2),
                     'discount_total' => (string) $vendorQuote->discountTotal()->toScale(2),
                 ]);

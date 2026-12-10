@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Data\CartQuote;
+use App\Data\VendorQuote;
 use App\Http\Resources\Concerns\PresentsDiscountTotal;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,13 +29,13 @@ class CartQuoteResource extends JsonResource
     {
         return [
             'lines' => CartLineResource::collection($this->resource->lines),
-            'vendors' => array_values(array_map(fn (CartQuote $vendorQuote) => [
+            'vendors' => array_map(fn (VendorQuote $share) => [
                 'vendor' => [
-                    'id' => $vendorQuote->lines[0]->offer->vendor->id,
-                    'name' => $vendorQuote->lines[0]->offer->vendor->name,
+                    'id' => $share->vendor->id,
+                    'name' => $share->vendor->name,
                 ],
-                ...$this->totals($vendorQuote),
-            ], $this->resource->byVendor())),
+                ...$this->totals($share->quote),
+            ], $this->resource->byVendor()),
             ...$this->totals($this->resource),
         ];
     }
