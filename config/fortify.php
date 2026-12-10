@@ -160,18 +160,13 @@ return [
     |
     */
 
+    // This is a public demo with one shared account (the seeded
+    // test@example.com). Nothing may create an account or change that one:
+    // registration, password resets, two-factor authentication and passkeys
+    // are all off, and routes/settings.php offers no profile or password
+    // changes. Login and logout are all that's left.
     'features' => [
-        Features::registration(),
-        Features::resetPasswords(),
         Features::emailVerification(),
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-            // 'window' => 0
-        ]),
-        Features::passkeys([
-            'confirmPassword' => true,
-        ]),
     ],
 
 ];

@@ -52,6 +52,7 @@ export function CartLine({
                         setQuantity(item.product_id, quantity)
                     }
                     label={product.name}
+                    removable={false}
                 />
 
                 <LinePrice
