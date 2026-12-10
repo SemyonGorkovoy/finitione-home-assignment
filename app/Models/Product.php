@@ -43,4 +43,12 @@ class Product extends Model
     {
         return $this->hasMany(Offer::class);
     }
+
+    /**
+     * The image as an absolute URL, or null when the product has none.
+     */
+    public function imageUrl(): ?string
+    {
+        return $this->image_url !== null ? url($this->image_url) : null;
+    }
 }

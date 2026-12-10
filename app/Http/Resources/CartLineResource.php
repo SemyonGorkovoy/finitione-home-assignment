@@ -27,7 +27,7 @@ class CartLineResource extends JsonResource
             'product' => [
                 'id' => $product->id,
                 'name' => $product->name,
-                'image_url' => $product->image_url !== null ? url($product->image_url) : null,
+                'image_url' => $product->imageUrl(),
             ],
             'vendor' => [
                 'id' => $vendor->id,

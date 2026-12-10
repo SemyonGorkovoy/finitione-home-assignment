@@ -1,0 +1,30 @@
+<?php
+
+namespace App\Http\Resources;
+
+use App\Models\SubOrder;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+/**
+ * @property SubOrder $resource
+ */
+class SubOrderResource extends JsonResource
+{
+    /**
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'id' => $this->resource->id,
+            'vendor' => [
+                'id' => $this->resource->vendor->id,
+                'name' => $this->resource->vendor->name,
+            ],
+            'total' => $this->resource->total,
+            'notified_at' => $this->resource->notified_at?->toIso8601String(),
+            'items' => OrderItemResource::collection($this->resource->items),
+        ];
+    }
+}

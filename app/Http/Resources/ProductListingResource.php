@@ -25,7 +25,7 @@ class ProductListingResource extends JsonResource
             'id' => $product->id,
             'name' => $product->name,
             'description' => $product->description,
-            'image_url' => $product->image_url !== null ? url($product->image_url) : null,
+            'image_url' => $product->imageUrl(),
             'category' => [
                 'id' => $product->category->id,
                 'name' => $product->category->name,
