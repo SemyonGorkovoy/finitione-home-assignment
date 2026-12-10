@@ -22,6 +22,8 @@ class SubOrderResource extends JsonResource
                 'id' => $this->resource->vendor->id,
                 'name' => $this->resource->vendor->name,
             ],
+            'subtotal' => (string) $this->resource->subtotal()->toScale(2),
+            'discount_total' => $this->resource->discount_total,
             'total' => $this->resource->total,
             'notified_at' => $this->resource->notified_at?->toIso8601String(),
             'items' => OrderItemResource::collection($this->resource->items),

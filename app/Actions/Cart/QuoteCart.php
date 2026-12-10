@@ -5,28 +5,30 @@ namespace App\Actions\Cart;
 use App\Data\CartLine;
 use App\Data\CartQuote;
 use App\Models\Product;
+use App\Models\User;
+use App\Services\Discounts\DiscountEngine;
 use App\Services\Pricing\LowestPriceResolver;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Prices a cart without saving anything: each line goes to its product's
- * cheapest vendor. Checkout prices the cart the same way before it writes
- * the order.
+ * cheapest vendor, then takes the best discount it qualifies for. Checkout
+ * prices the cart the same way before it writes the order.
  */
 class QuoteCart
 {
     public function __construct(
         private LowestPriceResolver $prices,
+        private DiscountEngine $discounts,
     ) {}
 
     /**
      * @param  list<array{product_id: int, quantity: int}>  $items  Validated cart items.
      *
-     * @throws ValidationException When a product has no offer left. The error
-     *                             is keyed by the line (items.N.product_id) and
-     *                             names the product.
+     * @throws ValidationException When a product is unknown or has no offer
+     *                             left, keyed by the line (items.N.product_id).
      */
-    public function handle(array $items): CartQuote
+    public function handle(User $customer, array $items): CartQuote
     {
         $productIds = array_column($items, 'product_id');
         $products = Product::query()->findMany($productIds)->keyBy('id');
@@ -39,9 +41,15 @@ class QuoteCart
             $product = $products->get($item['product_id']);
             $offer = $offers->get($item['product_id']);
 
-            if ($product === null || $offer === null) {
-                $name = $product->name ?? "Product {$item['product_id']}";
-                $unavailable["items.{$index}.product_id"] = "{$name} is no longer sold by any vendor.";
+            // Keyed by the line, so the cart page shows it on that line.
+            if ($product === null) {
+                $unavailable["items.{$index}.product_id"] = 'This product is no longer available.';
+
+                continue;
+            }
+
+            if ($offer === null) {
+                $unavailable["items.{$index}.product_id"] = "{$product->name} is no longer sold by any vendor.";
 
                 continue;
             }
@@ -53,6 +61,14 @@ class QuoteCart
             throw ValidationException::withMessages($unavailable);
         }
 
-        return new CartQuote($lines);
+        // Discounts come after the vendor is picked: the vendor is chosen on
+        // list price, and the discount is a share of that price.
+        $discounts = $this->discounts->bestDiscounts($lines, $customer);
+
+        return new CartQuote(array_map(
+            fn (CartLine $line, $discount) => $line->withDiscount($discount),
+            $lines,
+            $discounts,
+        ));
     }
 }

@@ -8,7 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Carries the product's name and image too, because the browser's cart
- * holds only ids and quantities.
+ * holds only ids and quantities. `subtotal` is before the discount,
+ * `line_total` after it; `discount` is null when no deal applies.
  *
  * @property CartLine $resource
  */
@@ -35,6 +36,11 @@ class CartLineResource extends JsonResource
             ],
             'quantity' => $line->quantity,
             'unit_price' => (string) $line->unitPrice()->toScale(2),
+            'subtotal' => (string) $line->subtotal()->toScale(2),
+            'discount' => $line->discount === null ? null : [
+                'name' => $line->discount->deal->name,
+                'amount' => (string) $line->discount->amount->toScale(2),
+            ],
             'line_total' => (string) $line->lineTotal()->toScale(2),
         ];
     }

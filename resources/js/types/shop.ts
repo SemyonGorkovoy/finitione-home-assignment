@@ -41,49 +41,64 @@ export type CartItem = {
     quantity: number;
 };
 
-export type CartQuoteLine = {
+/** The one discount a line gets: discounts never stack. */
+export type LineDiscount = {
+    /** The deal's name, e.g. "10% off Home & Kitchen". */
+    name: string;
+    amount: Money;
+};
+
+/**
+ * Amounts before discounts (`subtotal`), the discounts, and what is paid
+ * (`total`). All three come from the server; the browser never adds them.
+ */
+export type Totals = {
+    subtotal: Money;
+    discount_total: Money;
+    total: Money;
+};
+
+/** A priced line. `subtotal` is before the discount, `line_total` after it. */
+type PricedLine = {
     product: ProductSummary;
-    vendor: VendorSummary;
     quantity: number;
     unit_price: Money;
+    subtotal: Money;
+    discount: LineDiscount | null;
     line_total: Money;
+};
+
+export type CartQuoteLine = PricedLine & {
+    vendor: VendorSummary;
 };
 
 /** A winning vendor's share of the cart: the sub-order checkout would create. */
-export type CartQuoteVendor = {
+export type CartQuoteVendor = Totals & {
     vendor: VendorSummary;
-    subtotal: Money;
 };
 
 /** POST /api/cart/quote */
-export type CartQuote = {
+export type CartQuote = Totals & {
     lines: CartQuoteLine[];
     /** Each vendor once, in the order they first appear in `lines`. */
     vendors: CartQuoteVendor[];
-    total: Money;
 };
 
-export type OrderItem = {
+export type OrderItem = PricedLine & {
     id: number;
-    product: ProductSummary;
-    quantity: number;
-    unit_price: Money;
-    line_total: Money;
 };
 
-export type SubOrder = {
+export type SubOrder = Totals & {
     id: number;
     vendor: VendorSummary;
-    total: Money;
     /** ISO 8601, or null until the vendor notification job has run. */
     notified_at: string | null;
     items: OrderItem[];
 };
 
 /** POST /api/checkout and GET /api/orders/{order} */
-export type Order = {
+export type Order = Totals & {
     id: number;
-    total: Money;
     created_at: string | null;
     sub_orders: SubOrder[];
 };

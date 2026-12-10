@@ -192,7 +192,7 @@ function Review({
 
 /** One card per vendor: the sub-orders checkout will create. */
 function VendorGroups({ quote }: { quote: CartQuote }) {
-    return quote.vendors.map(({ vendor, subtotal }) => (
+    return quote.vendors.map(({ vendor, total }) => (
         <Card key={vendor.id} className="gap-0 py-0">
             <div className="flex items-center gap-2 border-b px-4 py-3">
                 <Store className="size-4 text-muted-foreground" aria-hidden />
@@ -208,7 +208,7 @@ function VendorGroups({ quote }: { quote: CartQuote }) {
             <div className="flex justify-between border-t px-4 py-3 text-sm">
                 <span className="text-muted-foreground">Subtotal</span>
                 <span className="font-medium tabular-nums">
-                    {formatMoney(subtotal)}
+                    {formatMoney(total)}
                 </span>
             </div>
         </Card>

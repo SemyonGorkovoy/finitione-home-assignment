@@ -24,20 +24,10 @@ class CartRequest extends FormRequest
         return [
             'items' => ['required', 'list', 'min:1', 'max:'.self::MAX_LINES],
             'items.*' => ['required', 'array'],
-            'items.*.product_id' => ['required', 'integer', 'distinct', 'exists:products,id'],
+            // No `exists` rule: it would run one query per line. QuoteCart
+            // loads all the products in one query and rejects unknown ones.
+            'items.*.product_id' => ['required', 'integer', 'distinct'],
             'items.*.quantity' => ['required', 'integer', 'min:1', 'max:'.self::MAX_QUANTITY],
-        ];
-    }
-
-    /**
-     * The cart page shows these next to the line they belong to.
-     *
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'items.*.product_id.exists' => 'This product is no longer available.',
         ];
     }
 

@@ -5,7 +5,8 @@ namespace App\Data;
 use Brick\Math\BigDecimal;
 
 /**
- * A priced cart: each line at its cheapest vendor, plus the total.
+ * A priced cart: each line at its cheapest vendor with its best discount,
+ * plus the totals.
  *
  * Amounts are exact BigDecimals, never floats (see CartLine for why).
  */
@@ -18,12 +19,33 @@ final readonly class CartQuote
         public array $lines,
     ) {}
 
+    /**
+     * The lines' prices before discounts.
+     */
+    public function subtotal(): BigDecimal
+    {
+        return $this->sum(fn (CartLine $line) => $line->subtotal());
+    }
+
+    public function discountTotal(): BigDecimal
+    {
+        return $this->sum(fn (CartLine $line) => $line->discountAmount());
+    }
+
+    /**
+     * What the customer pays: subtotal minus discounts.
+     */
     public function total(): BigDecimal
     {
-        return BigDecimal::sum(
-            BigDecimal::zero(),
-            ...array_map(fn (CartLine $line) => $line->lineTotal(), $this->lines),
-        );
+        return $this->sum(fn (CartLine $line) => $line->lineTotal());
+    }
+
+    /**
+     * @param  callable(CartLine): BigDecimal  $amount
+     */
+    private function sum(callable $amount): BigDecimal
+    {
+        return BigDecimal::sum(BigDecimal::zero(), ...array_map($amount, $this->lines));
     }
 
     /**

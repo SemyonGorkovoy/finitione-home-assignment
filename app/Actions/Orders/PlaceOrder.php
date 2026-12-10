@@ -12,8 +12,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Turns a cart into an order: one main order, one sub-order per winning
- * vendor, and order items with their prices copied. Then queues one vendor
- * notification per sub-order.
+ * vendor, and order items with their prices and discounts copied. Then
+ * queues one vendor notification per sub-order.
  */
 class PlaceOrder
 {
@@ -33,16 +33,18 @@ class PlaceOrder
         // queued after commit (ShouldQueueAfterCommit), so a rolled-back
         // order notifies no one.
         $order = DB::transaction(function () use ($user, $items) {
-            $quote = $this->quoteCart->handle($items);
+            $quote = $this->quoteCart->handle($user, $items);
 
             $order = $user->orders()->create([
                 'total' => (string) $quote->total()->toScale(2),
+                'discount_total' => (string) $quote->discountTotal()->toScale(2),
             ]);
 
             foreach ($quote->byVendor() as $vendorId => $vendorQuote) {
                 $subOrder = $order->subOrders()->create([
                     'vendor_id' => $vendorId,
                     'total' => (string) $vendorQuote->total()->toScale(2),
+                    'discount_total' => (string) $vendorQuote->discountTotal()->toScale(2),
                 ]);
 
                 $subOrder->items()->createMany(array_map(fn (CartLine $line) => [
@@ -50,6 +52,9 @@ class PlaceOrder
                     'quantity' => $line->quantity,
                     'unit_price' => (string) $line->unitPrice()->toScale(2),
                     'line_total' => (string) $line->lineTotal()->toScale(2),
+                    'discount_rule_id' => $line->discount?->deal->id,
+                    'discount_name' => $line->discount?->deal->name,
+                    'discount_amount' => (string) $line->discountAmount()->toScale(2),
                 ], $vendorQuote->lines));
 
                 NotifyVendorJob::dispatch($subOrder);

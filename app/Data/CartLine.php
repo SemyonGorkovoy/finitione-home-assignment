@@ -4,10 +4,12 @@ namespace App\Data;
 
 use App\Models\Offer;
 use App\Models\Product;
+use App\Services\Discounts\AppliedDiscount;
 use Brick\Math\BigDecimal;
 
 /**
- * One cart line, priced at the product's cheapest offer.
+ * One cart line, priced at the product's cheapest offer, with the best
+ * discount it qualifies for (at most one: discounts don't stack).
  *
  * Money is calculated with Brick\Math\BigDecimal, never with floats. PHP
  * floats are binary and can't hold most decimal amounts exactly
@@ -25,15 +27,37 @@ final readonly class CartLine
         public Product $product,
         public Offer $offer,
         public int $quantity,
+        public ?AppliedDiscount $discount = null,
     ) {}
+
+    public function withDiscount(?AppliedDiscount $discount): self
+    {
+        return new self($this->product, $this->offer, $this->quantity, $discount);
+    }
 
     public function unitPrice(): BigDecimal
     {
         return BigDecimal::of($this->offer->price);
     }
 
-    public function lineTotal(): BigDecimal
+    /**
+     * Unit price × quantity, before any discount.
+     */
+    public function subtotal(): BigDecimal
     {
         return $this->unitPrice()->multipliedBy($this->quantity);
+    }
+
+    public function discountAmount(): BigDecimal
+    {
+        return $this->discount->amount ?? BigDecimal::zero();
+    }
+
+    /**
+     * What the customer pays for the line: subtotal minus discount.
+     */
+    public function lineTotal(): BigDecimal
+    {
+        return $this->subtotal()->minus($this->discountAmount());
     }
 }

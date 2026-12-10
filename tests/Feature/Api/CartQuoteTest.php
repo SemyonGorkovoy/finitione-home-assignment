@@ -53,6 +53,8 @@ test('each line is priced at its cheapest vendor and the total adds up', functio
                     'vendor' => ['id' => $urbanByte->id, 'name' => 'UrbanByte Electronics'],
                     'quantity' => 2,
                     'unit_price' => '21.50',
+                    'subtotal' => '43.00',
+                    'discount' => null,
                     'line_total' => '43.00',
                 ],
                 [
@@ -60,18 +62,32 @@ test('each line is priced at its cheapest vendor and the total adds up', functio
                     'vendor' => ['id' => $homeNest->id, 'name' => 'HomeNest Supplies'],
                     'quantity' => 3,
                     'unit_price' => '29.95',
+                    'subtotal' => '89.85',
+                    'discount' => null,
                     'line_total' => '89.85',
                 ],
             ],
             'vendors' => [
-                ['vendor' => ['id' => $urbanByte->id, 'name' => 'UrbanByte Electronics'], 'subtotal' => '43.00'],
-                ['vendor' => ['id' => $homeNest->id, 'name' => 'HomeNest Supplies'], 'subtotal' => '89.85'],
+                [
+                    'vendor' => ['id' => $urbanByte->id, 'name' => 'UrbanByte Electronics'],
+                    'subtotal' => '43.00',
+                    'discount_total' => '0.00',
+                    'total' => '43.00',
+                ],
+                [
+                    'vendor' => ['id' => $homeNest->id, 'name' => 'HomeNest Supplies'],
+                    'subtotal' => '89.85',
+                    'discount_total' => '0.00',
+                    'total' => '89.85',
+                ],
             ],
+            'subtotal' => '132.85',
+            'discount_total' => '0.00',
             'total' => '132.85',
         ]]);
 });
 
-test('vendors are listed once each, in cart order, with their subtotals', function () {
+test('vendors are listed once each, in cart order, with their totals', function () {
     $this->actingAs(User::factory()->create());
 
     $homeNest = Vendor::factory()->create(['name' => 'HomeNest Supplies']);
@@ -88,10 +104,8 @@ test('vendors are listed once each, in cart order, with their subtotals', functi
         ],
     ])
         ->assertOk()
-        ->assertJsonPath('data.vendors', [
-            ['vendor' => ['id' => $urbanByte->id, 'name' => 'UrbanByte Electronics'], 'subtotal' => '30.97'],
-            ['vendor' => ['id' => $homeNest->id, 'name' => 'HomeNest Supplies'], 'subtotal' => '40.00'],
-        ])
+        ->assertJsonPath('data.vendors.*.vendor.id', [$urbanByte->id, $homeNest->id])
+        ->assertJsonPath('data.vendors.*.total', ['30.97', '40.00'])
         ->assertJsonPath('data.total', '70.97');
 });
 

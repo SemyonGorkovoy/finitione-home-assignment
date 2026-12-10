@@ -10,6 +10,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
  * An order with its vendor sub-orders and their items. Expects
  * subOrders.vendor and subOrders.items.product to be loaded.
  * Amounts are strings with two decimals (e.g. "21.50"), never floats.
+ * `total` is what was charged; `subtotal` is before discounts.
  *
  * @property Order $resource
  */
@@ -22,6 +23,8 @@ class OrderResource extends JsonResource
     {
         return [
             'id' => $this->resource->id,
+            'subtotal' => (string) $this->resource->subtotal()->toScale(2),
+            'discount_total' => $this->resource->discount_total,
             'total' => $this->resource->total,
             'created_at' => $this->resource->created_at?->toIso8601String(),
             'sub_orders' => SubOrderResource::collection($this->resource->subOrders),

@@ -21,6 +21,7 @@ class OrderFactory extends Factory
         return [
             'user_id' => User::factory(),
             'total' => number_format(fake()->randomFloat(2, 1, 500), 2, '.', ''),
+            'discount_total' => '0.00',
         ];
     }
 }

@@ -8,8 +8,10 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * Prices are strings with two decimals (e.g. "21.50"), never floats.
+ * Every total comes as `subtotal` (before discounts), `discount_total` and
+ * `total` (what the customer pays), so the browser never adds amounts.
  * `vendors` lists each winning vendor once, in the order they first appear
- * in the cart, with the subtotal of their lines.
+ * in the cart: the sub-orders checkout would create.
  *
  * @property CartQuote $resource
  */
@@ -22,16 +24,26 @@ class CartQuoteResource extends JsonResource
     {
         return [
             'lines' => CartLineResource::collection($this->resource->lines),
-            // The sub-orders checkout would create, so the review screen can
-            // show each vendor's subtotal without adding amounts itself.
             'vendors' => array_values(array_map(fn (CartQuote $vendorQuote) => [
                 'vendor' => [
                     'id' => $vendorQuote->lines[0]->offer->vendor->id,
                     'name' => $vendorQuote->lines[0]->offer->vendor->name,
                 ],
-                'subtotal' => (string) $vendorQuote->total()->toScale(2),
+                ...$this->totals($vendorQuote),
             ], $this->resource->byVendor())),
-            'total' => (string) $this->resource->total()->toScale(2),
+            ...$this->totals($this->resource),
+        ];
+    }
+
+    /**
+     * @return array{subtotal: string, discount_total: string, total: string}
+     */
+    private function totals(CartQuote $quote): array
+    {
+        return [
+            'subtotal' => (string) $quote->subtotal()->toScale(2),
+            'discount_total' => (string) $quote->discountTotal()->toScale(2),
+            'total' => (string) $quote->total()->toScale(2),
         ];
     }
 }

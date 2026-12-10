@@ -29,6 +29,9 @@ class OrderItemFactory extends Factory
             'quantity' => $quantity,
             'unit_price' => $unitPrice,
             'line_total' => (string) BigDecimal::of($unitPrice)->multipliedBy($quantity),
+            'discount_rule_id' => null,
+            'discount_name' => null,
+            'discount_amount' => '0.00',
         ];
     }
 }

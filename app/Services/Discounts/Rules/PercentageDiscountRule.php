@@ -34,7 +34,7 @@ abstract class PercentageDiscountRule implements DiscountRuleInterface
             return null;
         }
 
-        return $line->lineTotal()
+        return $line->subtotal()
             ->multipliedBy($percent)
             ->dividedBy(100, 2, RoundingMode::HalfUp);
     }

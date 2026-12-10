@@ -23,6 +23,7 @@ class SubOrderFactory extends Factory
             'order_id' => Order::factory(),
             'vendor_id' => Vendor::factory(),
             'total' => number_format(fake()->randomFloat(2, 1, 500), 2, '.', ''),
+            'discount_total' => '0.00',
             'notified_at' => null,
         ];
     }

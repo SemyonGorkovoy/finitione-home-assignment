@@ -96,7 +96,7 @@ class DiscountEngine
             }
 
             // A discount can make a line free, never negative.
-            $amount = BigDecimal::min($amount, $line->lineTotal())->toScale(2);
+            $amount = BigDecimal::min($amount, $line->subtotal())->toScale(2);
 
             // Strictly greater, so on a tie the earlier (lower id) deal stays.
             if ($best === null || $amount->isGreaterThan($best->amount)) {

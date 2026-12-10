@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Brick\Math\BigDecimal;
 use Database\Factories\OrderFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -15,11 +16,12 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property int $user_id
- * @property string $total Decimal string with two places, e.g. "132.85".
+ * @property string $total Decimal string with two places, e.g. "132.85": what was charged, after discounts.
+ * @property string $discount_total Decimal string with two places: the sum of its items' discounts.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['user_id', 'total'])]
+#[Fillable(['user_id', 'total', 'discount_total'])]
 class Order extends Model
 {
     /** @use HasFactory<OrderFactory> */
@@ -34,6 +36,7 @@ class Order extends Model
     {
         return [
             'total' => 'decimal:2',
+            'discount_total' => 'decimal:2',
         ];
     }
 
@@ -51,5 +54,13 @@ class Order extends Model
     public function subOrders(): HasMany
     {
         return $this->hasMany(SubOrder::class);
+    }
+
+    /**
+     * The total before discounts.
+     */
+    public function subtotal(): BigDecimal
+    {
+        return BigDecimal::of($this->total)->plus($this->discount_total);
     }
 }

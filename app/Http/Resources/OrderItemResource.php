@@ -7,6 +7,10 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
+ * `subtotal` is before the discount, `line_total` after it (what was
+ * charged). `discount` is null when no deal applied; its name was copied at
+ * checkout, so it survives the deal being renamed or deleted.
+ *
  * @property OrderItem $resource
  */
 class OrderItemResource extends JsonResource
@@ -27,6 +31,11 @@ class OrderItemResource extends JsonResource
             ],
             'quantity' => $this->resource->quantity,
             'unit_price' => $this->resource->unit_price,
+            'subtotal' => (string) $this->resource->subtotal()->toScale(2),
+            'discount' => $this->resource->discount_name === null ? null : [
+                'name' => $this->resource->discount_name,
+                'amount' => $this->resource->discount_amount,
+            ],
             'line_total' => $this->resource->line_total,
         ];
     }
