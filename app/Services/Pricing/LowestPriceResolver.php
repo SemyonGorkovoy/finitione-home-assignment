@@ -18,8 +18,12 @@ class LowestPriceResolver
      *
      * The lowest price wins. On a tie the lowest vendor id wins, so the
      * result is the same every time. Products without any offer are absent
-     * from the result. All offers are loaded in one query, whatever the
-     * number of products.
+     * from the result.
+     *
+     * The database does the picking: a window function ranks each product's
+     * offers and only the first of each comes back. That is one query (plus
+     * one for the vendors) returning one row per product, however many
+     * vendors sell it. SQLite 3.25+, MySQL 8 and PostgreSQL all support it.
      *
      * @param  array<int, int>  $productIds
      * @return Collection<int, Offer> Keyed by product id.
@@ -30,14 +34,16 @@ class LowestPriceResolver
             return new Collection;
         }
 
+        $ranked = Offer::query()
+            ->select('offers.*')
+            ->selectRaw('ROW_NUMBER() OVER (PARTITION BY product_id ORDER BY price, vendor_id) AS price_rank')
+            ->whereIn('product_id', $productIds);
+
         return Offer::query()
+            ->fromSub($ranked, 'offers')
+            ->where('price_rank', 1)
             ->with('vendor')
-            ->whereIn('product_id', $productIds)
-            ->orderBy('price')
-            ->orderBy('vendor_id')
             ->get()
-            // Sorted by price, so the first offer seen for a product is its cheapest.
-            ->unique('product_id')
             ->keyBy('product_id')
             ->toBase();
     }
