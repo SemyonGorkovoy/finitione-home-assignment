@@ -62,8 +62,6 @@ export default defineConfig({
         ignorePatterns: [
             '.github/**',
             'composer.json',
-            // The assignment text, kept exactly as received.
-            'SPEC.md',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],
