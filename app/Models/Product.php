@@ -15,7 +15,7 @@ use Illuminate\Support\Carbon;
  * @property int $product_category_id
  * @property string $name
  * @property string|null $description
- * @property string|null $image_url A site path (/storage/products/...) or a full URL.
+ * @property string|null $image_url A site path (/images/products/...) or a full URL.
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read int $offers_count Only when loaded with withCount('offers').

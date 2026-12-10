@@ -1,6 +1,6 @@
 # Image credits
 
-The product photos in `storage/app/public/products` come from Flickr, found through [Openverse](https://openverse.org). They were resized to at most 800 px wide and otherwise left unchanged.
+The product photos in `public/images/products` come from Flickr, found through [Openverse](https://openverse.org). They were resized to at most 800 px wide and otherwise left unchanged.
 
 | File                                      | Photo                                                                                                                                  | Author         | License   |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------- | --------- |

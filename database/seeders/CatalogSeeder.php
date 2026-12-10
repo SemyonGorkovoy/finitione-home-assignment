@@ -6,7 +6,6 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\Vendor;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
@@ -17,9 +16,8 @@ use Illuminate\Support\Str;
  * Data-Intensive Applications" has a price tie, to show the tie-break.
  * Re-running the seeder updates rows in place instead of duplicating them.
  *
- * Product images live on the public disk, in storage/app/public/products,
- * named after the product's slug (e.g. wireless-mouse.jpg). They are served
- * from /storage/products once `php artisan storage:link` has been run.
+ * Product images are static files in public/images/products, named after the
+ * product's slug (e.g. wireless-mouse.jpg), and served from /images/products.
  */
 class CatalogSeeder extends Seeder
 {
@@ -108,8 +106,8 @@ class CatalogSeeder extends Seeder
         $slug = Str::slug($productName);
 
         foreach (['jpg', 'jpeg', 'png', 'webp'] as $extension) {
-            if (Storage::disk('public')->exists("products/{$slug}.{$extension}")) {
-                return "/storage/products/{$slug}.{$extension}";
+            if (is_file(public_path("images/products/{$slug}.{$extension}"))) {
+                return "/images/products/{$slug}.{$extension}";
             }
         }
 

@@ -26,7 +26,7 @@ test('customers see their order with its sub-orders, items and discounts', funct
     ]);
     $product = Product::factory()->create([
         'name' => 'Wireless Mouse',
-        'image_url' => '/storage/products/wireless-mouse.jpg',
+        'image_url' => '/images/products/wireless-mouse.jpg',
     ]);
     $item = OrderItem::factory()->for($subOrder)->for($product)->create([
         'quantity' => 2,
@@ -62,7 +62,7 @@ test('customers see their order with its sub-orders, items and discounts', funct
                         'product' => [
                             'id' => $product->id,
                             'name' => 'Wireless Mouse',
-                            'image_url' => url('/storage/products/wireless-mouse.jpg'),
+                            'image_url' => url('/images/products/wireless-mouse.jpg'),
                         ],
                         'quantity' => 2,
                         'unit_price' => '21.50',

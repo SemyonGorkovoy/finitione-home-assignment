@@ -20,7 +20,7 @@ test('each product is listed with its cheapest offer and how many other vendors 
     $category = ProductCategory::factory()->create(['name' => 'Electronics']);
     $product = Product::factory()->for($category, 'category')->create([
         'name' => 'Wireless Mouse',
-        'image_url' => '/storage/products/wireless-mouse.jpg',
+        'image_url' => '/images/products/wireless-mouse.jpg',
     ]);
     $cheap = Vendor::factory()->create(['name' => 'UrbanByte Electronics']);
     Offer::factory()->for($product)->for(Vendor::factory())->create(['price' => '24.99']);
@@ -33,7 +33,7 @@ test('each product is listed with its cheapest offer and how many other vendors 
             'id' => $product->id,
             'name' => 'Wireless Mouse',
             'description' => $product->description,
-            'image_url' => url('/storage/products/wireless-mouse.jpg'),
+            'image_url' => url('/images/products/wireless-mouse.jpg'),
             'category' => ['id' => $category->id, 'name' => 'Electronics'],
             'cheapest_offer' => [
                 'vendor' => ['id' => $cheap->id, 'name' => 'UrbanByte Electronics'],

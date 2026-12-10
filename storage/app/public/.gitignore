@@ -1,5 +1,2 @@
 *
 !.gitignore
-# Product images are part of the demo catalog, so they are committed.
-!products/
-!products/**

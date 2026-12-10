@@ -28,7 +28,7 @@ test('each line is priced at its cheapest vendor and the total adds up', functio
 
     $mouse = Product::factory()->create([
         'name' => 'Wireless Mouse',
-        'image_url' => '/storage/products/wireless-mouse.jpg',
+        'image_url' => '/images/products/wireless-mouse.jpg',
     ]);
     Offer::factory()->for($mouse)->for($urbanByte)->create(['price' => '21.50']);
     Offer::factory()->for($mouse)->for($homeNest)->create(['price' => '24.99']);
@@ -50,7 +50,7 @@ test('each line is priced at its cheapest vendor and the total adds up', functio
                     'product' => [
                         'id' => $mouse->id,
                         'name' => 'Wireless Mouse',
-                        'image_url' => url('/storage/products/wireless-mouse.jpg'),
+                        'image_url' => url('/images/products/wireless-mouse.jpg'),
                     ],
                     'vendor' => ['id' => $urbanByte->id, 'name' => 'UrbanByte Electronics'],
                     'quantity' => 2,

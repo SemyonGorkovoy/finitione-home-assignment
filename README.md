@@ -15,7 +15,6 @@ composer install
 cp .env.example .env             # set APP_URL to the address you'll open, e.g. http://127.0.0.1:8000
 php artisan key:generate
 php artisan migrate --seed       # creates database/database.sqlite and demo data
-php artisan storage:link         # product images
 npm install
 npm run build
 ```
@@ -47,7 +46,6 @@ cp .env.example .env && php artisan key:generate   # then edit .env, see below
 npm ci && npm run build:ssr      # needs PHP and .env: the build generates typed routes
 php artisan migrate --force
 php artisan db:seed --force      # optional demo data; change the demo password on a public server
-php artisan storage:link
 php artisan optimize
 sudo chown -R www-data:www-data storage bootstrap/cache database
 ```
