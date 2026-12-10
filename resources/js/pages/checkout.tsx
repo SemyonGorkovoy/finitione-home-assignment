@@ -150,7 +150,7 @@ function Review({
                 <VendorGroups quote={quote} />
             </div>
 
-            <Card className="gap-4 p-4 lg:sticky lg:top-4 lg:w-72">
+            <Card className="gap-4 p-4 lg:sticky lg:top-20 lg:w-72">
                 <div aria-live="polite">
                     <TotalsRows
                         totals={quote}
