@@ -1,11 +1,11 @@
 import { Head, Link, router, useHttp, usePage } from '@inertiajs/react';
-import { LogIn, ShoppingCart, Store } from 'lucide-react';
+import { LogIn, ShoppingCart } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import Heading from '@/components/heading';
 import { LoadError } from '@/components/shop/load-error';
 import { TotalsRows } from '@/components/shop/price';
-import { PricedLineRow } from '@/components/shop/priced-line';
+import { VendorCard } from '@/components/shop/vendor-card';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -199,24 +199,12 @@ function Review({
 /** One card per vendor: the sub-orders checkout will create. */
 function VendorGroups({ quote }: { quote: CartQuote }) {
     return quote.vendors.map(({ vendor, ...totals }) => (
-        <Card key={vendor.id} className="gap-0 py-0">
-            <div className="flex items-center gap-2 border-b px-4 py-3">
-                <Store className="size-4 text-muted-foreground" aria-hidden />
-                <h3 className="font-medium">{vendor.name}</h3>
-            </div>
-            <ul className="divide-y">
-                {quote.lines
-                    .filter((line) => line.vendor.id === vendor.id)
-                    .map((line) => (
-                        <PricedLineRow key={line.product.id} line={line} />
-                    ))}
-            </ul>
-            <TotalsRows
-                totals={totals}
-                label="Vendor total"
-                className="border-t px-4 py-3"
-            />
-        </Card>
+        <VendorCard
+            key={vendor.id}
+            vendor={vendor}
+            lines={quote.lines.filter((line) => line.vendor.id === vendor.id)}
+            totals={totals}
+        />
     ));
 }
 

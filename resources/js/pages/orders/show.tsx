@@ -1,10 +1,10 @@
 import { Head, Link } from '@inertiajs/react';
-import { BellRing, CircleCheck, Store } from 'lucide-react';
+import { BellRing, CircleCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Heading from '@/components/heading';
 import { LoadError } from '@/components/shop/load-error';
 import { TotalsRows } from '@/components/shop/price';
-import { PricedLineRow } from '@/components/shop/priced-line';
+import { VendorCard } from '@/components/shop/vendor-card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -14,7 +14,7 @@ import { useApiGet } from '@/hooks/use-api-get';
 import { formatDateTime } from '@/lib/date';
 import { shop } from '@/routes';
 import api from '@/routes/api';
-import type { Order, SubOrder } from '@/types';
+import type { Order } from '@/types';
 
 type Props = {
     orderId: number;
@@ -95,10 +95,18 @@ function OrderDetails({ order, waiting }: { order: Order; waiting: boolean }) {
         <div className="flex flex-col gap-4 lg:flex-row lg:items-start">
             <div className="flex flex-1 flex-col gap-4">
                 {order.sub_orders.map((subOrder) => (
-                    <SubOrderCard
+                    <VendorCard
                         key={subOrder.id}
-                        subOrder={subOrder}
-                        waiting={waiting}
+                        vendor={subOrder.vendor}
+                        lines={subOrder.items}
+                        totals={subOrder}
+                        subtitle={`Sub-order #${subOrder.id}`}
+                        status={
+                            <NotificationStatus
+                                notifiedAt={subOrder.notified_at}
+                                waiting={waiting}
+                            />
+                        }
                     />
                 ))}
             </div>
@@ -115,45 +123,6 @@ function OrderDetails({ order, waiting }: { order: Order; waiting: boolean }) {
                 </Button>
             </Card>
         </div>
-    );
-}
-
-function SubOrderCard({
-    subOrder,
-    waiting,
-}: {
-    subOrder: SubOrder;
-    waiting: boolean;
-}) {
-    return (
-        <Card className="gap-0 py-0">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
-                <div className="flex items-center gap-2">
-                    <Store
-                        className="size-4 text-muted-foreground"
-                        aria-hidden
-                    />
-                    <h3 className="font-medium">{subOrder.vendor.name}</h3>
-                    <span className="text-sm text-muted-foreground">
-                        Sub-order #{subOrder.id}
-                    </span>
-                </div>
-                <NotificationStatus
-                    notifiedAt={subOrder.notified_at}
-                    waiting={waiting}
-                />
-            </div>
-            <ul className="divide-y">
-                {subOrder.items.map((item) => (
-                    <PricedLineRow key={item.id} line={item} />
-                ))}
-            </ul>
-            <TotalsRows
-                totals={subOrder}
-                label="Vendor total"
-                className="border-t px-4 py-3"
-            />
-        </Card>
     );
 }
 
